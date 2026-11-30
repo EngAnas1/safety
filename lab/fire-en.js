@@ -170,17 +170,24 @@ function co2Ext(){
   const neck=mesh(new THREE.CylinderGeometry(.09*k,.1*k,.12*k,24),chrome);neck.position.y=top+.05*k;G.add(neck);
   const valve=mesh(new THREE.BoxGeometry(.2*k,.17*k,.16*k),chrome);valve.position.y=top+.18*k;G.add(valve);parts.valve=valve;
   const outlet=mesh(new THREE.CylinderGeometry(.035*k,.035*k,.16*k,14),chrome);outlet.rotation.z=Math.PI/2;outlet.position.set(-.16*k,top+.18*k,0);G.add(outlet);
-  const handle=mesh(new THREE.BoxGeometry(.62*k,.05*k,.11*k),lev);handle.position.set(.3*k,top+.12*k,0);handle.rotation.z=-.08;G.add(handle);parts.handle=[handle];
-  const lever=mesh(new THREE.BoxGeometry(.62*k,.05*k,.11*k),lev);lever.position.set(.3*k,top+.33*k,0);lever.rotation.z=-.3;G.add(lever);parts.lever=[lever];
+  /* squeeze-grip valve: fixed carry handle below, operating lever above pivoting on a pin at the back of the valve;
+     the two open towards the free end, where the hand squeezes them together */
+  const strip=(len,curl)=>{const T=.05*k,sh=new THREE.Shape();sh.moveTo(0,-T);sh.lineTo(len,-T);sh.quadraticCurveTo(len+.07*k,-T,len+.07*k,curl);sh.lineTo(len+.03*k,curl);sh.quadraticCurveTo(len+.03*k,0,len,0);sh.lineTo(0,0);sh.lineTo(0,-T);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:.13*k,bevelEnabled:true,bevelSize:.008*k,bevelThickness:.008*k,bevelSegments:2,curveSegments:10});g.translate(0,0,-.065*k);return g};
+  const handle=mesh(strip(.5*k,-.09*k),lev);handle.position.set(.06*k,top+.12*k,0);handle.rotation.z=-.04;G.add(handle);parts.handle=[handle];
+  const lg=new THREE.Group();lg.position.set(-.1*k,top+.3*k,0);
+  const lever=mesh(strip(.66*k,.06*k),lev);lever.position.set(0,.014*k,0);lg.add(lever);lg.rotation.z=.2;G.add(lg);parts.lever=[lever];
+  const pivot=mesh(new THREE.CylinderGeometry(.03*k,.03*k,.15*k,16),chrome);pivot.rotation.x=Math.PI/2;pivot.position.set(-.1*k,top+.3*k,0);G.add(pivot);
+  const stem=mesh(new THREE.CylinderGeometry(.022*k,.022*k,.1*k,12),chrome);stem.position.set(.02*k,top+.27*k,0);G.add(stem);
   const pin=new THREE.Group();const ring=mesh(new THREE.TorusGeometry(.06*k,.013*k,10,28),M(0xf2c230,{metalness:.6,roughness:.3}));ring.position.set(0,0,.13*k);
   const rod=mesh(new THREE.CylinderGeometry(.01*k,.01*k,.24*k,8),chrome);rod.rotation.x=Math.PI/2;rod.position.z=.03*k;pin.add(ring,rod);pin.position.set(.05*k,top+.22*k,.02*k);G.add(pin);parts.pin=[ring,rod];parts.pinG=pin;
-  const hx=.5*k,hz=.06*k,hTop=top-.02*k;
-  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.24*k,top+.18*k,0),new THREE.Vector3(-.42*k,top+.38*k,0),new THREE.Vector3(-.3*k,top+.68*k,.02*k),new THREE.Vector3(.1*k,top+.78*k,.04*k),new THREE.Vector3(.44*k,top+.55*k,.05*k),new THREE.Vector3(hx,hTop+.1*k,hz)]);
+  const hx=.42*k,hz=-.24*k,hTop=top-.02*k;
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.24*k,top+.18*k,0),new THREE.Vector3(-.42*k,top+.38*k,0),new THREE.Vector3(-.3*k,top+.68*k,.02*k),new THREE.Vector3(.08*k,top+.78*k,-.08*k),new THREE.Vector3(.38*k,top+.55*k,-.2*k),new THREE.Vector3(hx,hTop+.1*k,hz)]);
   const hose=mesh(new THREE.TubeGeometry(curve,60,.045*k,12,false),rubber);G.add(hose);parts.hose=[hose];
   const grip=mesh(new THREE.CylinderGeometry(.05*k,.055*k,.16*k,20),rubber);grip.position.set(hx,hTop+.02*k,hz);G.add(grip);
   const hornM=M(0x111111,{roughness:.45,side:THREE.DoubleSide});
   const horn=mesh(new THREE.CylinderGeometry(.05*k,.2*k,.9*k,36,1,true),hornM);horn.position.set(hx,hTop-.51*k,hz);G.add(horn);parts.hose.push(grip,horn);
-  const clip=mesh(new THREE.BoxGeometry(.08*k,.08*k,.06*k),chrome);clip.position.set(R+.02*k,hTop-.6*k,hz);G.add(clip);
+  const clip=mesh(new THREE.BoxGeometry(.08*k,.08*k,.06*k),chrome);clip.position.set(R*.7,hTop-.6*k,-R*.75);clip.rotation.y=.8;G.add(clip);
   parts.nozzleTip=new THREE.Vector3(hx,hTop-.96*k,hz);parts.gauge=null;
   G.userData.parts=parts;return G}
 function extinguisher(type='POWDER'){
@@ -484,7 +491,7 @@ const TYPES=[{id:'WATER',n:'Water extinguisher',band:null,cls:['A'],pr:'Cooling'
 const PARTS=[{id:'lever',n:'Operating lever',d:'The moving lever above the carrying handle. Squeeze it to discharge the extinguisher.'},{id:'pin',n:'Safety pin',d:'Locks the lever to prevent accidental discharge. First step: pull it.'},
   {id:'handle',n:'Carrying handle',d:'The fixed handle you hold the extinguisher by.'},{id:'gauge',n:'Pressure gauge',d:'Shows readiness: the needle must be in the green. CO₂ extinguishers have no gauge; they’re checked by weight.'},
   {id:'hose',n:'Discharge hose',d:'Carries the agent to the nozzle. Small extinguishers may have no hose.'},{id:'body',n:'Cylinder',d:'The metal cylinder that holds the extinguishing agent.'},{id:'tag',n:'Inspection tag',d:'Records the annual maintenance date. Inspect the extinguisher visually every month: pin and seal in place, gauge in the green.'}];
-const CO2A={lever:[.36,2.22,0],pin:[.04,2.0,.15],handle:[.44,1.97,.02],hose:[-.3,2.35,.02],body:[0,.9,.21],gauge:null,tag:null};
+const CO2A={lever:[.4,2.26,.04],pin:[.04,2.0,.15],handle:[.4,2.03,.04],hose:[-.3,2.35,.02],body:[0,.9,.21],gauge:null,tag:null};
 function makeExt(type,scaleReal){const T=TYPES.find(x=>x.id===type);if(type!=='CO2'&&EXT_SRC){const e=realExt(T.id);e.scale.setScalar(scaleReal);e.userData.real=true;return e}
   const e=extinguisher(type);e.userData.real=false;return e}
 CH.push({id:'anatomy',name:'The extinguisher up close',build(){

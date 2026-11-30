@@ -153,6 +153,7 @@ function co2LabelTex(){return canvasTex(256,768,g=>{
     g.textAlign='left';g.font='bold 15px sans-serif';g.fillText(t.slice(0,3),92,y-8);g.font='13px sans-serif';g.fillText(t.slice(3,20),92,y+12);if(t.length>20)g.fillText(t.slice(20),92,y+28);g.fillStyle='#777';g.fillRect(92,y+34,140,4);g.fillStyle='#111'});
   g.textAlign='center';['B','C'].forEach((c,i)=>{const x=86+i*84;g.strokeStyle='#111';g.lineWidth=4;g.strokeRect(x-32,606,64,64);g.font='bold 44px sans-serif';g.fillText(c,x,654)});
   g.font='bold 18px sans-serif';g.fillText('5 kg',128,712);g.font='13px sans-serif';g.fillStyle='#555';g.fillText('DO NOT USE IN CONFINED SPACES',128,740)})}
+const HEAD_Y0=.532,HEAD_XMIN=-.07,HEAD_LIFT=.0,GZ=.03,GX=.045,GY0=.535,GY1=.62;
 function co2Ext(){
   const G=new THREE.Group(),parts={},k=.8;
   const paint=new THREE.MeshPhysicalMaterial({color:0x8a2a17,roughness:.42,metalness:.12,clearcoat:.5,clearcoatRoughness:.3});
@@ -180,6 +181,15 @@ function co2Ext(){
   const stem=mesh(new THREE.CylinderGeometry(.022*k,.022*k,.1*k,12),chrome);stem.position.set(.02*k,top+.27*k,0);G.add(stem);
   const pin=new THREE.Group();const ring=mesh(new THREE.TorusGeometry(.06*k,.013*k,10,28),M(0xf2c230,{metalness:.6,roughness:.3}));ring.position.set(0,0,.13*k);
   const rod=mesh(new THREE.CylinderGeometry(.01*k,.01*k,.24*k,8),chrome);rod.rotation.x=Math.PI/2;rod.position.z=.03*k;pin.add(ring,rod);pin.position.set(.05*k,top+.22*k,.02*k);G.add(pin);parts.pin=[ring,rod];parts.pinG=pin;
+  /* same valve head as the other extinguishers (taken from the real model), without the pressure gauge, glass and tag */
+  if(EXT_SRC){const HS=4.2,head=new THREE.Group();
+    EXT_SRC.traverse(m=>{if(!m.isMesh)return;const nm=(m.material&&m.material.name)||'';if(/glass|paper/.test(nm))return;
+      const geo=m.geometry.clone(),pos=geo.attributes.position,idx=geo.index.array,keep=[];
+      const ok=i=>{const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);if(y<HEAD_Y0)return false;if(x<HEAD_XMIN)return false;if(z>GZ&&Math.abs(x)<GX&&y>GY0&&y<GY1)return false;return true};
+      for(let i=0;i<idx.length;i+=3)if(ok(idx[i])&&ok(idx[i+1])&&ok(idx[i+2]))keep.push(idx[i],idx[i+1],idx[i+2]);
+      geo.setIndex(keep);const mm=new THREE.Mesh(geo,m.material);mm.castShadow=true;head.add(mm)});
+    head.scale.setScalar(HS);head.position.set(0,top+HEAD_LIFT-HEAD_Y0*HS,-.03*HS);G.add(head);
+    [valve,outlet,handle,pivot,stem,lg].forEach(o=>o.visible=false);parts.valve=head;parts.lever=[head.children[0]];parts.handle=[head.children[0]]}
   const hx=.42*k,hz=-.24*k,hTop=top-.02*k;
   const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.24*k,top+.18*k,0),new THREE.Vector3(-.42*k,top+.38*k,0),new THREE.Vector3(-.3*k,top+.68*k,.02*k),new THREE.Vector3(.08*k,top+.78*k,-.08*k),new THREE.Vector3(.38*k,top+.55*k,-.2*k),new THREE.Vector3(hx,hTop+.1*k,hz)]);
   const hose=mesh(new THREE.TubeGeometry(curve,60,.045*k,12,false),rubber);G.add(hose);parts.hose=[hose];

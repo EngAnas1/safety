@@ -69,3 +69,6 @@ html.xs-off body{padding-bottom:0!important}
   html.xs-lab aside{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
 }
 @media (min-width:961px){html.xs-exam .xs-tab{display:none!important}}
+
+/* standalone visit: no link back to the main site */
+html.xs-solo a.back{display:none!important}

@@ -39,6 +39,14 @@
     const t = new URLSearchParams(location.search).get("t");
     return t === "risk" || t === "ws" ? "ws" : "lsr";
   };
+  /* Standalone pages (exam, lab): opened from their own link they show no way to the main site.
+     Opened from the main site (same tab), the bar and the back link stay, so the visitor can return. */
+  const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  if (!here) ss.set("xs_site", "1");
+  if ((here === "exam" || here === "lab") && ss.get("xs_site") !== "1") {
+    document.documentElement.classList.add("xs-solo");
+    return;
+  }
   const tel = (typeof CONFIG !== "undefined" && CONFIG.ownerIntl ? String(CONFIG.ownerIntl) : "966543194250").replace(/\D/g, "");
   const show = typeof CONFIG !== "undefined" && CONFIG.ownerPhone ? String(CONFIG.ownerPhone) : "054 319 4250";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

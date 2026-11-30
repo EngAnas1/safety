@@ -43,7 +43,11 @@
      Opened from the main site (same tab), the bar and the back link stay, so the visitor can return. */
   const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
   if (!here) ss.set("xs_site", "1");
-  if ((here === "exam" || here === "lab") && ss.get("xs_site") !== "1") {
+  if (here === "exam") {
+    if (ss.get("xs_site") === "1") document.documentElement.classList.add("xs-fromsite");
+    return;
+  }
+  if (here === "lab" && ss.get("xs_site") !== "1") {
     document.documentElement.classList.add("xs-solo");
     return;
   }

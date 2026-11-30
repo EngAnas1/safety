@@ -129,23 +129,29 @@ const GAUGE=canvasTex(256,256,g=>{g.fillStyle='#f7f7f2';g.beginPath();g.arc(128,
   const arc=(a0,a1,c)=>{g.strokeStyle=c;g.beginPath();g.arc(128,140,82,a0,a1);g.stroke()};arc(Math.PI*1.05,Math.PI*1.38,'#e23b2e');arc(Math.PI*1.38,Math.PI*1.62,'#29b765');arc(Math.PI*1.62,Math.PI*1.95,'#e23b2e');
   g.strokeStyle='#111';g.lineWidth=8;g.beginPath();g.moveTo(128,140);g.lineTo(128,62);g.stroke();g.fillStyle='#111';g.beginPath();g.arc(128,140,12,0,7);g.fill();
   g.font='bold 26px sans-serif';g.textAlign='center';g.fillText('PSI',128,205)});
-function labelTex(kind){return canvasTex(512,512,g=>{g.fillStyle='#f4efe6';g.fillRect(0,0,512,512);g.fillStyle='#c0392b';g.fillRect(40,40,432,56);
-  g.fillStyle='#fff';g.font='bold 36px sans-serif';g.textAlign='center';g.fillText('FIRE EXTINGUISHER',256,82);
-  g.fillStyle='#222';g.font='bold 54px sans-serif';g.fillText(kind,256,190);g.fillStyle='#777';for(let i=0;i<3;i++)g.fillRect(70,240+i*34,372-i*60,14);
-  const cl={A:'#2ecc71',B:'#e74c3c',C:'#3498db'};const cs=kind==='WATER'?['A']:kind==='FOAM'?['A','B']:kind==='CO2'?['B','C']:['A','B','C'];
-  cs.forEach((c,i)=>{const x=256+(i-(cs.length-1)/2)*110;g.fillStyle=cl[c];g.beginPath();g.arc(x,420,44,0,7);g.fill();g.fillStyle='#fff';g.font='bold 50px sans-serif';g.fillText(c,x,438)})})}
+function labelTex(kind){return canvasTex(512,512,g=>{
+  /* official-style extinguisher label: a coloured agent panel (EN 3 colour code) printed on the label, not a ring around the body */
+  const P={WATER:['#c4120c','#fff','WATER','ماء'],FOAM:['#eadba8','#1d1a12','FOAM','رغوة'],CO2:['#111111','#fff','CO₂','ثاني أكسيد الكربون'],POWDER:['#2d6fd6','#fff','DRY POWDER','بودرة كيميائية جافة']}[kind]||['#c4120c','#fff',kind,''];
+  g.fillStyle='#f6f3ec';g.fillRect(0,0,512,512);
+  g.fillStyle=P[0];g.fillRect(0,0,512,150);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.strokeRect(1,1,510,510);
+  g.fillStyle=P[1];g.textAlign='center';g.font='bold 62px sans-serif';g.fillText(P[2],256,74);g.font='bold 38px sans-serif';g.fillText(P[3],256,126);
+  g.fillStyle='#c0392b';g.fillRect(0,150,512,46);g.fillStyle='#fff';g.font='bold 30px sans-serif';g.fillText('FIRE EXTINGUISHER · طفاية حريق',256,184);
+  const cs=kind==='WATER'?['A']:kind==='FOAM'?['A','B']:kind==='CO2'?['B','C']:['A','B','C'];
+  cs.forEach((c,i)=>{const x=256+(i-(cs.length-1)/2)*120;g.fillStyle='#fff';g.fillRect(x-48,214,96,96);g.strokeStyle='#222';g.lineWidth=5;g.strokeRect(x-48,214,96,96);g.fillStyle='#111';g.font='bold 64px sans-serif';g.fillText(c,x,286)});
+  g.fillStyle='#8a8a8a';for(let i=0;i<4;i++)g.fillRect(56,338+i*30,400-(i%2)*90,12);
+  g.fillStyle='#222';g.font='bold 22px sans-serif';g.fillText(kind==='CO2'?'5 kg · 58 bar':'6 kg · 15 bar',256,488)})}
 function extinguisher(type='POWDER'){
   const G=new THREE.Group(),parts={};
   const red=new THREE.MeshPhysicalMaterial({color:0xc4120c,roughness:.28,metalness:.1,clearcoat:1,clearcoatRoughness:.08});
   const chrome=new THREE.MeshStandardMaterial({color:0xf2f2f2,metalness:.75,roughness:.22,envMapIntensity:2.2});
   const black=M(0x151515,{roughness:.55});
-  const prof=[];for(let i=0;i<=10;i++){const a=i/10*Math.PI/2;prof.push(new THREE.Vector2(.42*Math.sin(a)+.001,.06-.06*Math.cos(a)))}
-  prof.push(new THREE.Vector2(.42,1.55));for(let i=1;i<=12;i++){const a=i/12*Math.PI/2;prof.push(new THREE.Vector2(.42*Math.cos(a)*.98+.12*Math.sin(a)*.0+.001,1.55+.32*Math.sin(a)))}
+  const CO2b=type==='CO2',RB=CO2b?.3:.42;const prof=[];for(let i=0;i<=10;i++){const a=i/10*Math.PI/2;prof.push(new THREE.Vector2(RB*Math.sin(a)+.001,.06-.06*Math.cos(a)))}
+  prof.push(new THREE.Vector2(RB,1.55));for(let i=1;i<=12;i++){const a=i/12*Math.PI/2;prof.push(new THREE.Vector2(Math.max(.13,RB*Math.cos(a)*.98)+.001,1.55+.32*Math.sin(a)))}
   const body=mesh(new THREE.LatheGeometry(prof,48),red);body.position.y=.06;G.add(body);parts.body=[body];
-  const foot=mesh(new THREE.CylinderGeometry(.43,.43,.14,48),black);foot.position.y=.07;G.add(foot);
+  if(!CO2b){const foot=mesh(new THREE.CylinderGeometry(.43,.43,.14,48),black);foot.position.y=.07;G.add(foot)}
   const bandCol={WATER:0xc4120c,FOAM:0xe9d9a6,CO2:0x111111,POWDER:0x2d6fd6}[type];
-  const band=mesh(new THREE.CylinderGeometry(.424,.424,type==='CO2'?.26:.09,48,1,true),M(bandCol,{roughness:.35}));band.position.y=1.32;G.add(band);parts.band=band;
-  const lab=mesh(new THREE.CylinderGeometry(.426,.426,.62,48,1,true,-.85,1.7),new THREE.MeshStandardMaterial({map:labelTex(type),roughness:.5}));lab.position.y=.82;lab.rotation.y=Math.PI;G.add(lab);
+  const band=null;parts.band=band;
+  const lab=mesh(new THREE.CylinderGeometry(RB+.004,RB+.004,CO2b?.6:.62,48,1,true,-.85,1.7),new THREE.MeshStandardMaterial({map:labelTex(type),roughness:.5}));lab.position.y=CO2b?1.05:.82;lab.rotation.y=CO2b?0:Math.PI;G.add(lab);
   const neck=mesh(new THREE.CylinderGeometry(.12,.14,.16,24),chrome);neck.position.y=1.98;G.add(neck);
   const valve=mesh(new THREE.BoxGeometry(.2,.22,.2),chrome);valve.position.y=2.15;G.add(valve);parts.valve=valve;
   const handle=mesh(new THREE.BoxGeometry(.5,.05,.12),black);handle.position.set(0,2.12,.32);handle.rotation.y=0;const hg=new THREE.Group();hg.add(handle);handle.position.set(0,0,0);hg.position.set(0,2.12,0);handle.position.z=.33;handle.rotation.x=.1;G.add(hg);parts.handle=[handle];
@@ -156,12 +162,12 @@ function extinguisher(type='POWDER'){
   if(type!=='CO2'){gauge=new THREE.Group();const rim=mesh(new THREE.CylinderGeometry(.09,.09,.04,32),chrome);rim.rotation.x=Math.PI/2;const face=new THREE.Mesh(new THREE.CircleGeometry(.075,32),new THREE.MeshBasicMaterial({map:GAUGE}));face.position.z=.021;gauge.add(rim,face);gauge.position.set(0,2.16,-.13);gauge.rotation.y=Math.PI;G.add(gauge);parts.gauge=[rim,face]}
   // hose
   const isCO2=type==='CO2';
-  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.1,2.12,-.06),new THREE.Vector3(-.36,2.0,-.08),new THREE.Vector3(-.5,1.6,0),new THREE.Vector3(-.5,1.1,.05),new THREE.Vector3(-.48,.75,.08)]);
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.1,2.12,-.06),new THREE.Vector3(-.36,2.0,-.08),new THREE.Vector3(-RB-.08,1.6,0),new THREE.Vector3(-RB-.08,1.25,.05),new THREE.Vector3(-RB-.06,1.0,.08)]);
   const hose=mesh(new THREE.TubeGeometry(curve,40,isCO2?.045:.035,10,false),black);G.add(hose);parts.hose=[hose];
   const end=curve.getPoint(1);
-  if(isCO2){const horn=mesh(new THREE.CylinderGeometry(.05,.16,.42,24,1,true),M(0x1a1a1a,{roughness:.4,side:THREE.DoubleSide}));horn.position.set(end.x,end.y-.2,end.z);G.add(horn);parts.hose.push(horn);parts.nozzleTip=new THREE.Vector3(end.x,end.y-.42,end.z)}
+  if(isCO2){const hornM=M(0x1a1a1a,{roughness:.5,side:THREE.DoubleSide});const grip=mesh(new THREE.CylinderGeometry(.055,.055,.12,20),hornM);grip.position.set(end.x,end.y-.06,end.z);const horn=mesh(new THREE.CylinderGeometry(.06,.2,.62,32,1,true),hornM);horn.position.set(end.x,end.y-.43,end.z);G.add(grip,horn);parts.hose.push(grip,horn);parts.nozzleTip=new THREE.Vector3(end.x,end.y-.74,end.z)}
   else{const nz=mesh(new THREE.CylinderGeometry(.03,.045,.16,16),black);nz.position.set(end.x,end.y-.08,end.z);G.add(nz);parts.hose.push(nz);parts.nozzleTip=new THREE.Vector3(end.x,end.y-.16,end.z)}
-  const clip=mesh(new THREE.BoxGeometry(.06,.1,.08),chrome);clip.position.set(-.43,1.15,.05);G.add(clip);
+  const clip=mesh(new THREE.BoxGeometry(.06,.1,.08),chrome);clip.position.set(-RB-.01,1.3,.05);G.add(clip);
   G.userData.parts=parts;return G}
 
 // ---------- real model + realistic props ----------
@@ -173,8 +179,8 @@ try{const g=await new GLTFLoader().loadAsync('models/extinguisher.json');
     geo.setIndex(keep)});
   EXT_SRC=g.scene}catch(e){EXT_SRC=null}
 // real extinguisher: origin at the base of the cylinder (y .117 in the source), front (label, gauge) faces +z
-function realExt(band){if(!EXT_SRC)return null;const g=new THREE.Group();const c=EXT_SRC.clone(true);c.position.set(0,-.117,-.03);g.add(c);
-  if(band){const r=new THREE.Mesh(new THREE.CylinderGeometry(.0955,.0955,.04,48,1,true),new THREE.MeshStandardMaterial({color:band,roughness:.4,metalness:.1}));r.position.y=.27;g.add(r)}
+function realExt(kind){if(!EXT_SRC)return null;const g=new THREE.Group();const c=EXT_SRC.clone(true);c.position.set(0,-.117,-.03);g.add(c);
+  if(kind){const st=new THREE.Mesh(new THREE.CylinderGeometry(.0962,.0962,.15,48,1,true,-.78,1.56),new THREE.MeshStandardMaterial({map:labelTex(kind),roughness:.55,polygonOffset:true,polygonOffsetFactor:-2}));st.position.y=.235;st.castShadow=false;g.add(st)}
   g.userData.anchor={lever:[.075,.535,.02],pin:[.02,.47,.035],handle:[.08,.49,.02],gauge:[0,.46,.045],hose:[-.118,.24,-.03],body:[0,.2,.1],tag:[-.05,.385,-.09],nozzle:[-.118,.02,-.03]};
   return g}
 const texCache={};
@@ -434,8 +440,8 @@ const TYPES=[{id:'WATER',n:'Water extinguisher',band:null,cls:['A'],pr:'Cooling'
 const PARTS=[{id:'lever',n:'Operating lever',d:'The moving lever above the carrying handle. Squeeze it to discharge the extinguisher.'},{id:'pin',n:'Safety pin',d:'Locks the lever to prevent accidental discharge. First step: pull it.'},
   {id:'handle',n:'Carrying handle',d:'The fixed handle you hold the extinguisher by.'},{id:'gauge',n:'Pressure gauge',d:'Shows readiness: the needle must be in the green. CO₂ extinguishers have no gauge; they’re checked by weight.'},
   {id:'hose',n:'Discharge hose',d:'Carries the agent to the nozzle. Small extinguishers may have no hose.'},{id:'body',n:'Cylinder',d:'The metal cylinder that holds the extinguishing agent.'},{id:'tag',n:'Inspection tag',d:'Records the annual maintenance date. Inspect the extinguisher visually every month: pin and seal in place, gauge in the green.'}];
-const CO2A={lever:[0,2.55,.55],pin:[.55,2.28,.1],handle:[-.15,1.98,.75],hose:[-.56,1.4,.02],body:[.44,.9,.2],gauge:null,tag:null};
-function makeExt(type,scaleReal){const T=TYPES.find(x=>x.id===type);if(type!=='CO2'&&EXT_SRC){const e=realExt(T.band);e.scale.setScalar(scaleReal);e.userData.real=true;return e}
+const CO2A={lever:[0,2.55,.55],pin:[.55,2.28,.1],handle:[-.15,1.98,.75],hose:[-.42,1.45,.02],body:[.32,.9,.12],gauge:null,tag:null};
+function makeExt(type,scaleReal){const T=TYPES.find(x=>x.id===type);if(type!=='CO2'&&EXT_SRC){const e=realExt(T.id);e.scale.setScalar(scaleReal);e.userData.real=true;return e}
   const e=extinguisher(type);e.userData.real=false;return e}
 CH.push({id:'anatomy',name:'The extinguisher up close',build(){
   const ctx=makeCtx({fogFar:30});const s=ctx.scene;let ex=null,type='POWDER',selp=null,marks=[];let co=[];const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.id='leaders';$('#labels').prepend(svg);

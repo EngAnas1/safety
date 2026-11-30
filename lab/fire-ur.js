@@ -140,7 +140,51 @@ function labelTex(kind){return canvasTex(512,512,g=>{
   cs.forEach((c,i)=>{const x=256+(i-(cs.length-1)/2)*120;g.fillStyle='#fff';g.fillRect(x-48,214,96,96);g.strokeStyle='#222';g.lineWidth=5;g.strokeRect(x-48,214,96,96);g.fillStyle='#111';g.font='bold 64px sans-serif';g.fillText(c,x,286)});
   g.fillStyle='#8a8a8a';for(let i=0;i<4;i++)g.fillRect(56,338+i*30,400-(i%2)*90,12);
   g.fillStyle='#222';g.font='bold 22px sans-serif';g.fillText(kind==='CO2'?'5 kg · 58 bar':'6 kg · 15 bar',256,488)})}
+/* CO2 extinguisher modelled on a real 5 kg unit: tall slim seamless cylinder with a bullet-shaped top, painted red-brown,
+   squeeze-lever valve, black high-pressure hose looping over the valve to a large black horn that hangs beside the body,
+   and a tall white label on the front. No pressure gauge (CO2 units are checked by weight). */
+function co2LabelTex(){return canvasTex(256,768,g=>{
+  g.fillStyle='#fbfaf6';g.fillRect(0,0,256,768);g.strokeStyle='#222';g.lineWidth=3;g.strokeRect(6,6,244,756);
+  g.fillStyle='#111';g.fillRect(14,14,228,92);g.fillStyle='#fff';g.textAlign='center';g.font='bold 25px sans-serif';g.fillText('CARBON DIOXIDE',128,48);g.fillText('(CO₂)',128,76);
+  g.fillStyle='#111';g.font='bold 25px sans-serif';g.fillText('ثاني أكسيد الكربون',128,140);
+  g.fillStyle='#c0392b';g.fillRect(14,158,228,34);g.fillStyle='#fff';g.font='bold 17px sans-serif';g.fillText('FIRE EXTINGUISHER · طفاية حريق',128,181);
+  g.fillStyle='#111';g.font='bold 17px sans-serif';
+  const steps=['1  PULL OUT SAFETY PIN','2  AIM HORN AT BASE OF FIRE','3  SQUEEZE LEVER','4  SWEEP SIDE TO SIDE'];
+  steps.forEach((t,i)=>{const y=232+i*92;g.strokeStyle='#333';g.lineWidth=2;g.strokeRect(20,y-28,62,62);g.beginPath();g.moveTo(32,y+20);g.lineTo(51,y-16);g.lineTo(70,y+20);g.stroke();
+    g.textAlign='left';g.font='bold 15px sans-serif';g.fillText(t.slice(0,3),92,y-8);g.font='13px sans-serif';g.fillText(t.slice(3,20),92,y+12);if(t.length>20)g.fillText(t.slice(20),92,y+28);g.fillStyle='#777';g.fillRect(92,y+34,140,4);g.fillStyle='#111'});
+  g.textAlign='center';['B','C'].forEach((c,i)=>{const x=86+i*84;g.strokeStyle='#111';g.lineWidth=4;g.strokeRect(x-32,606,64,64);g.font='bold 44px sans-serif';g.fillText(c,x,654)});
+  g.font='bold 18px sans-serif';g.fillText('5 kg',128,712);g.font='13px sans-serif';g.fillStyle='#555';g.fillText('DO NOT USE IN CONFINED SPACES',128,740)})}
+function co2Ext(){
+  const G=new THREE.Group(),parts={},k=.8;
+  const paint=new THREE.MeshPhysicalMaterial({color:0x8a2a17,roughness:.42,metalness:.12,clearcoat:.5,clearcoatRoughness:.3});
+  const chrome=new THREE.MeshStandardMaterial({color:0xe8e8e8,metalness:.8,roughness:.25,envMapIntensity:2});
+  const lev=new THREE.MeshStandardMaterial({color:0x8e2c19,metalness:.55,roughness:.4});
+  const rubber=M(0x141414,{roughness:.7});
+  const R=.26*k,H=2.0*k;
+  const prof=[];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;prof.push(new THREE.Vector2(R*Math.sin(a)+.001,.03*k-.03*k*Math.cos(a)))}
+  prof.push(new THREE.Vector2(R,H));
+  for(let i=1;i<=16;i++){const t=i/16;prof.push(new THREE.Vector2(Math.max(.075*k,R*Math.cos(t*Math.PI/2)**.85),H+.42*k*Math.sin(t*Math.PI/2)))}
+  const body=mesh(new THREE.LatheGeometry(prof,56),paint);G.add(body);parts.body=[body];
+  const lab=mesh(new THREE.CylinderGeometry(R+.003,R+.003,1.0*k,40,1,true,-.62,1.24),new THREE.MeshStandardMaterial({map:co2LabelTex(),roughness:.55}));lab.position.y=1.05*k;G.add(lab);
+  const top=H+.42*k;
+  const neck=mesh(new THREE.CylinderGeometry(.09*k,.1*k,.12*k,24),chrome);neck.position.y=top+.05*k;G.add(neck);
+  const valve=mesh(new THREE.BoxGeometry(.2*k,.17*k,.16*k),chrome);valve.position.y=top+.18*k;G.add(valve);parts.valve=valve;
+  const outlet=mesh(new THREE.CylinderGeometry(.035*k,.035*k,.16*k,14),chrome);outlet.rotation.z=Math.PI/2;outlet.position.set(-.16*k,top+.18*k,0);G.add(outlet);
+  const handle=mesh(new THREE.BoxGeometry(.62*k,.05*k,.11*k),lev);handle.position.set(.3*k,top+.12*k,0);handle.rotation.z=-.08;G.add(handle);parts.handle=[handle];
+  const lever=mesh(new THREE.BoxGeometry(.62*k,.05*k,.11*k),lev);lever.position.set(.3*k,top+.33*k,0);lever.rotation.z=-.3;G.add(lever);parts.lever=[lever];
+  const pin=new THREE.Group();const ring=mesh(new THREE.TorusGeometry(.06*k,.013*k,10,28),M(0xf2c230,{metalness:.6,roughness:.3}));ring.position.set(0,0,.13*k);
+  const rod=mesh(new THREE.CylinderGeometry(.01*k,.01*k,.24*k,8),chrome);rod.rotation.x=Math.PI/2;rod.position.z=.03*k;pin.add(ring,rod);pin.position.set(.05*k,top+.22*k,.02*k);G.add(pin);parts.pin=[ring,rod];parts.pinG=pin;
+  const hx=.5*k,hz=.06*k,hTop=top-.02*k;
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.24*k,top+.18*k,0),new THREE.Vector3(-.42*k,top+.38*k,0),new THREE.Vector3(-.3*k,top+.68*k,.02*k),new THREE.Vector3(.1*k,top+.78*k,.04*k),new THREE.Vector3(.44*k,top+.55*k,.05*k),new THREE.Vector3(hx,hTop+.1*k,hz)]);
+  const hose=mesh(new THREE.TubeGeometry(curve,60,.045*k,12,false),rubber);G.add(hose);parts.hose=[hose];
+  const grip=mesh(new THREE.CylinderGeometry(.05*k,.055*k,.16*k,20),rubber);grip.position.set(hx,hTop+.02*k,hz);G.add(grip);
+  const hornM=M(0x111111,{roughness:.45,side:THREE.DoubleSide});
+  const horn=mesh(new THREE.CylinderGeometry(.05*k,.2*k,.9*k,36,1,true),hornM);horn.position.set(hx,hTop-.51*k,hz);G.add(horn);parts.hose.push(grip,horn);
+  const clip=mesh(new THREE.BoxGeometry(.08*k,.08*k,.06*k),chrome);clip.position.set(R+.02*k,hTop-.6*k,hz);G.add(clip);
+  parts.nozzleTip=new THREE.Vector3(hx,hTop-.96*k,hz);parts.gauge=null;
+  G.userData.parts=parts;return G}
 function extinguisher(type='POWDER'){
+  if(type==='CO2')return co2Ext();
   const G=new THREE.Group(),parts={};
   const red=new THREE.MeshPhysicalMaterial({color:0xc4120c,roughness:.28,metalness:.1,clearcoat:1,clearcoatRoughness:.08});
   const chrome=new THREE.MeshStandardMaterial({color:0xf2f2f2,metalness:.75,roughness:.22,envMapIntensity:2.2});
@@ -440,7 +484,7 @@ const TYPES=[{id:'WATER',n:'پانی کا آلہ',band:null,cls:['A'],pr:'ٹھن
 const PARTS=[{id:'lever',n:'آپریٹنگ لیور',d:'کیری ہینڈل کے اوپر حرکت کرنے والا لیور۔ آلہ چلانے کے لیے اسے دبائیں۔'},{id:'pin',n:'حفاظتی پن',d:'لیور کو بند رکھتی ہے تاکہ غلطی سے نہ چلے۔ پہلا قدم: اسے کھینچیں۔'},
   {id:'handle',n:'کیری ہینڈل',d:'مستقل ہینڈل جس سے آلہ پکڑا جاتا ہے۔'},{id:'gauge',n:'پریشر گیج',d:'تیاری بتاتا ہے: سوئی سبز حصے میں ہونی چاہیے۔ CO₂ آلے میں گیج نہیں ہوتا، وزن سے جانچا جاتا ہے۔'},
   {id:'hose',n:'ڈسچارج ہوز',d:'بجھانے والا مادہ نوزل تک لے جاتا ہے۔ چھوٹے آلات میں ہوز نہیں بھی ہو سکتا۔'},{id:'body',n:'آلے کا جسم',d:'دھات کا سلنڈر جس میں بجھانے والا مادہ ہوتا ہے۔'},{id:'tag',n:'معائنہ ٹیگ',d:'سالانہ مینٹیننس کی تاریخ درج کرتا ہے۔ ہر مہینے آلے کا نظری معائنہ کریں: پن اور سیل اپنی جگہ پر، گیج سبز حصے میں۔'}];
-const CO2A={lever:[0,2.55,.55],pin:[.55,2.28,.1],handle:[-.15,1.98,.75],hose:[-.42,1.45,.02],body:[.32,.9,.12],gauge:null,tag:null};
+const CO2A={lever:[.36,2.22,0],pin:[.04,2.0,.15],handle:[.44,1.97,.02],hose:[-.3,2.35,.02],body:[0,.9,.21],gauge:null,tag:null};
 function makeExt(type,scaleReal){const T=TYPES.find(x=>x.id===type);if(type!=='CO2'&&EXT_SRC){const e=realExt(T.id);e.scale.setScalar(scaleReal);e.userData.real=true;return e}
   const e=extinguisher(type);e.userData.real=false;return e}
 CH.push({id:'anatomy',name:'آلہ قریب سے',build(){

@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UIiVg22PC4ABTdJ22WSTrliOLGvfsog+qnGKL+MGxbk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f0b0a">
+<meta name="theme-color" content="#07080B">
 <title>مختبر مكافحة الحريق</title>
 <meta name="description" content="مختبر تفاعلي ثلاثي الأبعاد: رباعي الحريق، والطفايات، وطريقة PASS، والرشاشات… إعداد م. أنس الزهراني.">
 <!-- Link preview (WhatsApp, Telegram, X, iMessage…) -->
@@ -28,7 +28,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zain:wght@700;800;900&family=Lalezar&family=Readex+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zain:wght@400;700;800;900&family=Lalezar&family=Readex+Pro:wght@300;400;500;600&display=swap">
 <style>
 /* Layout: one-screen lab — 3D stage fills the view, an RTL control panel on the right, chapter rail along the bottom. Single dark "ember" world by design. */
 :root{
@@ -204,6 +204,61 @@ html[lang=ur] .lead,html[lang=ur] .out{line-height:1.9}
 @media (max-width:820px){html[lang=ur] aside h2{font-size:23px}html[lang=ur] .brand h1{font-size:18px}html[lang=ur] .tag.big{font-size:15px}}
 </style>
 <link rel="stylesheet" href="../shell.css?v=202611301600">
+<style>
+/* ===== Exam look for the lab: near-black, red accent, glass panels, Zain. Fire/water colours in the 3D scene stay as they are. ===== */
+:root{--bg:#07080B;--stage:#0C0E13;--panel:rgba(18,20,26,.94);--line:rgba(255,255,255,.09);--fg:#F3F4F6;--mut:#8D929C;
+  --ember:#FF3B3B;--sim:#FFB547;--simbg:rgba(255,181,71,.06);--simline:rgba(255,181,71,.38);--ok:#34D399;
+  --display:"Zain","Readex Pro",Tahoma,sans-serif;--body:"Zain","Readex Pro","Segoe UI",Tahoma,sans-serif}
+body{font-size:16px}
+header{background:rgba(12,13,17,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.brand h1{font-weight:900;color:#fff;letter-spacing:-.01em}
+.brand h1::before{content:"🔥";display:inline-grid;place-items:center;width:34px;height:34px;margin-inline-end:10px;border-radius:10px;background:linear-gradient(180deg,#FF5A4E,#D91F27);font-size:18px;vertical-align:middle;box-shadow:0 8px 22px -8px rgba(255,59,59,.7)}
+.code{border-radius:99px;border-color:rgba(255,255,255,.14)}
+.back{border-radius:99px;border-color:rgba(255,255,255,.14);font-weight:700}
+.back:hover{border-color:#FF6A57;color:#fff;background:rgba(255,59,59,.12)}
+#stage{background:radial-gradient(120% 90% at 50% 100%,#2a1214 0%,var(--stage) 58%)}
+#hint,#toast{background:rgba(18,20,26,.86);border-color:rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+aside{background:var(--panel);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+aside h2{font-weight:900;letter-spacing:-.01em;line-height:1.12}
+.kick{color:#FF6A57;font-weight:800;letter-spacing:.08em}
+button{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);border-radius:12px;font-weight:600}
+button:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.26)}
+button:focus-visible{outline-color:#FF6A57}
+button.on{border-color:rgba(255,90,78,.7);background:rgba(255,59,59,.13)}
+button.primary{background:linear-gradient(180deg,#FF5A4E,#D91F27);border-color:transparent;color:#fff;font-weight:800;box-shadow:0 10px 26px -12px rgba(255,59,59,.85)}
+aside .btns{border-radius:16px}
+aside .btns button{background:rgba(255,181,71,.05);border-color:rgba(255,181,71,.22)}
+aside .btns button:hover{background:rgba(255,181,71,.11);border-color:rgba(255,181,71,.55)}
+aside .btns button.on{background:rgba(255,181,71,.17);border-color:#FFB547;color:#fff}
+aside .btns button.primary{background:#FFB547;border-color:#FFB547;color:#1A1205}
+.out,.facts{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.09);border-radius:14px}
+.out{border-inline-start:3px solid #FF3B3B}
+.out b{color:#FF8D84}
+.facts li::before{background:#FF3B3B}
+.facts::before{color:#FF6A57}
+.step{border-radius:12px;border-color:rgba(255,255,255,.1)}
+.step i{font-weight:900}
+.step.now{border-color:#FF6A57}.step.now i{color:#FF6A57}
+.step.done{border-color:var(--ok)}.step.done i{color:var(--ok)}
+.meter{background:rgba(255,255,255,.08)}
+.chip{border-radius:99px;border-color:rgba(255,255,255,.12)}
+nav{background:rgba(12,13,17,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+nav button{border-radius:99px}
+nav button.on{background:linear-gradient(180deg,#FF5A4E,#D91F27);border-color:transparent;color:#fff;box-shadow:0 10px 24px -12px rgba(255,59,59,.85)}
+nav button.on i{color:#FFE1DD}
+.tag{background:rgba(14,15,18,.86);border-color:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tag.big{font-weight:800}
+.tag.hot{border-color:#FF6A57}
+.tag.hot:hover,.tag.sel{background:linear-gradient(180deg,#FF5A4E,#D91F27);color:#fff}
+.tag.co i{background:#FF3B3B;color:#fff}
+.tag.co.sel i{background:#fff;color:#D91F27}
+.pics figure{background:#0B0C10;border-radius:12px}
+.quiz button.right{border-color:rgba(52,211,153,.75);background:rgba(52,211,153,.13)}
+.quiz button.wrong{border-color:rgba(255,90,95,.75);background:rgba(255,90,95,.13)}
+html[lang=ur]{--display:"Noto Nastaliq Urdu","Zain",serif;--body:"Noto Naskh Arabic","Zain",Tahoma,sans-serif}
+html[lang=ur] .step i{font-family:"Zain",sans-serif}
+@media (min-width:961px){html.xs #app{height:100vh}}
+</style>
 </head>
 <body>
 <div id="app">

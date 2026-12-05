@@ -90,8 +90,7 @@ const LEARN = [
      { ar: "بعد تصحيح الوضع غير الآمن يُستأنف العمل بوثيقة سلامة جديدة.", en: "After an unsafe condition is corrected, work resumes under a new safety document.", q: "d72" },
      { ar: "لا يُلغى أو يُنقل أو يُقفل التصريح إلا من قبل مستلمه.", en: "Only its Receiver cancels, transfers or closes the document.", q: "x_only" },
      { ar: "لا يُصدر التصريح ولا يُلغى ولا يُغلق عن طريق الهاتف.", en: "A permit is never issued, cancelled or closed by telephone.", q: "x_phone" },
-     { ar: "قبل إبلاغ مركز التحكم بالجاهزية: تفتيش مشترك بين المصدر والمستلم.", en: "Before reporting readiness to the control center, the Issuer and Receiver inspect the site together.", q: "d67" },
-     { ar: "تُحفظ نسخ الوثائق 12 شهرًا لأغراض التدقيق.", en: "Copies are kept for 12 months for audit.", q: "x_rec" }
+     { ar: "قبل إبلاغ مركز التحكم بالجاهزية: تفتيش مشترك بين المصدر والمستلم.", en: "Before reporting readiness to the control center, the Issuer and Receiver inspect the site together.", q: "d67" }
    ] },
  { id: "ppe", ic: "⚡",
    ar: { t: "حدود الاقتراب والوقاية الشخصية", d: "المسافات، والقوس الكهربائي، واختبار المعدات العازلة." },

@@ -22,7 +22,7 @@ const store = {
   sset(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const N_THEORY = 40, N_PERMITS = 5, MINUTES = 60, PASS = 90;
-const SEEN_KEY = "pac_seen_v3", RUN_KEY = "pac_run_v4", HIST_KEY = "pac_hist_v1", LANG_KEY = "pac_lang";
+const LAST_KEY = "pac_last_v1", SEEN_KEY = "pac_seen_v3", RUN_KEY = "pac_run_v4", HIST_KEY = "pac_hist_v1", LANG_KEY = "pac_lang";
 const MOTION = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (MOTION) document.documentElement.classList.add("motion");
 
@@ -406,12 +406,12 @@ const animRings = () => requestAnimationFrame(() => setTimeout(() => $$(".ring .
 const hist = () => { const h = store.get(HIST_KEY, []); return Array.isArray(h) ? h.map(z => ({ t: +(z && z.t) || 0, pct: Math.max(0, Math.min(100, +(z && z.pct) || 0)) })).filter(z => z.t > 0).slice(-20) : []; };
 
 /* ---------- routing ---------- */
-const VIEWS = ["home", "learn", "bank", "sources", "exam"];
+const VIEWS = ["home", "learn", "bank", "sources", "exam"], ROUTES = [...VIEWS, "review"];
 let route = { v: "home", a: "" };
 function parseHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   const [v, a] = h.split("/");
-  return VIEWS.includes(v) ? { v, a: a || "" } : { v: "home", a: "" };
+  return ROUTES.includes(v) ? { v, a: a || "" } : { v: "home", a: "" };
 }
 function go(v, a = "") { const h = "#" + v + (a ? "/" + a : ""); if (location.hash !== h) location.hash = h; else render(); }
 window.addEventListener("hashchange", () => {
@@ -489,8 +489,8 @@ const topbar = (t, s, right = "") => `<header class="top rise"><div><h1>${esc(t)
 function render() {
   SRC_REG = [];
   if (!L) return renderGate();
-  if (S && S.done) return renderResult();
   if (S) return renderExam();
+  if (route.v === "review") return LAST ? renderReview() : renderEntry();
   ({ home: renderHome, learn: renderLearn, bank: renderBank, sources: renderSources, exam: renderEntry }[route.v] || renderHome)();
 }
 
@@ -606,11 +606,11 @@ function renderSources() {
 
 function renderEntry() {
   const x = u(), run = store.sget(RUN_KEY);
-  const valid = okRun(run);
+  const valid = okRun(run), lastBox = LAST ? `<div class="must" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.08)"><span class="grow">${esc(L === "ar" ? "نتيجتك الأخيرة محفوظة: راجع أسئلتك وإجاباتك مع البند." : "Your last result is saved: review your questions and answers with the clause.")}</span><a class="pill sm" href="#review">${esc(L === "ar" ? "مراجعة إجاباتي" : "Review my answers")}</a></div>` : "";
   app.innerHTML = shell(topbar(x.examT, x.examS) + `
     <div class="grid two">
       <form class="card rev" id="cand" novalidate>
-        ${valid ? `<div class="must" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow">${esc(x.resume)}</span><button class="pill red sm" type="button" id="res">${esc(x.resumeBtn)}</button><button class="pill sm" type="button" id="dis">${esc(x.discard)}</button></div>` : ""}
+        ${lastBox}${valid ? `<div class="must" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="grow">${esc(x.resume)}</span><button class="pill red sm" type="button" id="res">${esc(x.resumeBtn)}</button><button class="pill sm" type="button" id="dis">${esc(x.discard)}</button></div>` : ""}
         <label class="fld"><span>${esc(x.name)}</span><input class="inp" id="nm" maxlength="60" autocomplete="off" placeholder="${esc(x.namePh)}"></label>
         <fieldset class="fld" style="border:0"><legend style="font-weight:800;font-size:.86rem;margin-bottom:6px">${esc(x.role)}</legend><div class="roles">
           ${Object.entries(x.roles).map(([k, v], i) => `<label class="role ${k === "iss" ? "se" : ""}"><input type="radio" name="role" value="${k}" ${i === 0 ? "checked" : ""}><span><b>${esc(v)}</b><small>${esc(x.roleForm[k])}</small>${k === "iss" ? `<span class="seb">⚡ ${esc(x.seOnly)}</span><small style="margin-top:4px">${esc(x.seWhy)}</small>${chip(QID.d84 && QID.d84.src[0])}` : ""}</span></label>`).join("")}
@@ -887,21 +887,28 @@ function submit(auto) {
   commitSheet(); closeSheet();
   S.done = true; S.auto = auto; S.t1 = Math.min(Date.now(), S.end); clearInterval(tick);
   const r = score(); const H = hist(); H.push({ t: S.t1, pct: r.pct, role: S.role }); store.set(HIST_KEY, H.slice(-20));
-  store.sset(RUN_KEY, null);
+  store.sset(RUN_KEY, null); store.set(LAST_KEY, S); LAST = S; S = null;
   const m = $(".modal"); if (m) m.remove();
-  render(); scrollTo(0, 0);
+  go("review"); render(); scrollTo(0, 0);
 }
 
-/* ---------- result ---------- */
-let onlyWrong = true;
+/* ---------- result / review of the last submitted exam ---------- */
+let onlyWrong = false, LAST = null;
+function renderReview() { const keep = S; S = LAST; try { renderResult(); } finally { S = keep; } }
 function renderResult() {
   const x = u(), r = score(), pass = r.pct >= PASS, secs = Math.max(0, Math.round((S.t1 - S.t0) / 1000));
   const bar = (lbl, e, t) => `<div class="sb"><div class="sbl"><span>${esc(lbl)}</span><b dir="ltr">${e} / ${t}</b></div><div class="sbt"><i style="width:${t ? (e / t * 100).toFixed(1) : 0}%"></i></div></div>`;
   const ansTxt = (opts, v) => v === undefined || (Array.isArray(v) && !v.length) ? `<i>${esc(x.none)}</i>` : esc(Array.isArray(v) ? v.map(i => opts[i]).join("، ") : opts[v]);
   const item = (ok, q, yours, right, src, extra = "") => (onlyWrong && ok) ? "" : `<li class="rv ${ok ? "ok" : "bad"}"><span class="rk" aria-hidden="true">${ok ? "✓" : "✕"}</span><div><p class="rq">${esc(q)}</p>${extra}
       ${ok || yours == null ? "" : `<p class="ry"><b>${esc(x.your)}:</b> ${yours}</p>`}<p class="rc"><b>${esc(x.correct)}:</b> ${right}</p>${srcHTML(src)}</div></li>`;
-  const thList = r.th.map(({ q, ok }) => { const o = qOpts(q); return item(ok, q[L].q, ansTxt(o, S.tAns[q.id]), esc(o[q.a]), q.src, realB(q) + (q.t === "lock" ? `<div class="lockbox">${lockSVG(q.color, 1)}</div>` : "")); }).join("");
-  const pmList = r.pm.map(({ p, ok }) => item(ok, p[L], (S.pAns[p.id] || []).length ? `<span dir="ltr">${esc(S.pAns[p.id].join(" + "))}</span>` : `<i>${esc(x.none)}</i>`, `<span dir="ltr">${esc(p.a.join(" + "))}</span>`, p.src)).join("");
+  const clause = src => { const s0 = (src || [])[0]; if (!s0) return ""; const pg = s0.p ? ` · ${esc(x.page)} ${esc(String(s0.p))}` : "";
+    return s0.d === "DH" ? `<p class="rcl">📌 <b>${esc(L === "ar" ? "البند" : "Clause")}</b> <bdi dir="ltr">${esc(s0.loc)}</bdi>${pg}</p>`
+      : `<p class="rcl">📌 <bdi dir="ltr"><b>${esc(s0.d === "CS" ? "CSCC04" : docName(s0.d))}</b> · ${esc(s0.loc)}</bdi>${pg}</p>`; };
+  const optList = q => { const o = qOpts(q), ord = q.t === "tf" ? [0, 1] : (S.order && S.order[q.id]) || [...o.keys()], mine = S.tAns[q.id];
+    return `<ul class="bopts">${ord.map((oi, i) => { const ok = oi === q.a, me = oi === mine; return `<li class="bopt ${ok ? "ok" : me ? "bad" : ""}"><span class="bk" aria-hidden="true">${ok ? "✓" : me ? "✕" : ""}</span><span class="bl">${q.t === "tf" ? "" : esc(letters[L][i]) + "."}</span><span>${esc(o[oi])}</span>${me ? `<em class="me">${esc(x.your)}</em>` : ""}${ok ? `<span class="sr">${esc(x.correct)}</span>` : ""}</li>`; }).join("")}</ul>`; };
+  const thList = r.th.map(({ q, ok }) => { const o = qOpts(q); return item(ok, q[L].q, ansTxt(o, S.tAns[q.id]), esc(o[q.a]), q.src, realB(q) + (q.t === "lock" ? `<div class="lockbox">${lockSVG(q.color, 1)}</div>` : "") + optList(q) + clause(q.src)); }).join("");
+  const pmChips = p => { const mine = S.pAns[p.id] || []; return `<ul class="bopts bchips" dir="ltr">${PERMITS.map(pm => { const ok = p.a.includes(pm), me = mine.includes(pm); return `<li class="bopt ${ok ? "ok" : me ? "bad" : ""}"><span class="bk" aria-hidden="true">${ok ? "✓" : me ? "✕" : ""}</span><span>${esc(pm)}</span>${me ? `<em class="me">${esc(x.your)}</em>` : ""}</li>`; }).join("")}</ul>`; };
+  const pmList = r.pm.map(({ p, ok }) => item(ok, p[L], (S.pAns[p.id] || []).length ? `<span dir="ltr">${esc(S.pAns[p.id].join(" + "))}</span>` : `<i>${esc(x.none)}</i>`, `<span dir="ltr">${esc(p.a.join(" + "))}</span>`, p.src, pmChips(p) + clause(p.src))).join("");
   const ffList = r.ff.map(z => item(z.ok, z.label, null, esc(z.rule), z.src)).join("");
   const spList = ["iso", "ret"].map(k => {
     const ok = r.spOk(k) === SP_STEPS[k].ar.length, t = SP_STEPS[k][L];
@@ -921,12 +928,12 @@ function renderResult() {
       <h3 class="rh">${esc(x.theory)}</h3><ul class="rvl">${thList || empty}</ul>
       <h3 class="rh">${esc(x.permits)}</h3><ul class="rvl">${pmList || empty}</ul>
       <h3 class="rh">${esc(x.practical)} — <span dir="ltr">${S.c.forms.map(f => FORM_MAP[f].name).join(" + ")}</span></h3><ul class="rvl">${ffList + spList || empty}</ul>
-    </section>${foot()}`, { nav: "exam" });
+    </section>${foot()}`, { nav: "review" });
   bindShell();
-  $("#again").onclick = () => { S = null; go("exam"); render(); scrollTo(0, 0); };
+  $("#again").onclick = () => { go("exam"); scrollTo(0, 0); };
   $("#prt").onclick = () => print();
-  $("#ow").onclick = () => { onlyWrong = true; renderResult(); };
-  $("#al").onclick = () => { onlyWrong = false; renderResult(); };
+  $("#ow").onclick = () => { onlyWrong = true; renderReview(); };
+  $("#al").onclick = () => { onlyWrong = false; renderReview(); };
 }
 
 /* mobile tab bar: compact while scrolling down, full size when scrolling up or near the top */
@@ -945,6 +952,7 @@ window.addEventListener("beforeunload", () => save());
 const okRun = r => { try { return !!(r && r.v === 4 && !r.done && r.end > Date.now() && Array.isArray(r.theory) && r.theory.every(TH) && Array.isArray(r.permits) && r.permits.every(PM) && r.c && FORM_MAP[r.c.kind] && Array.isArray(r.c.forms) && r.c.forms.every(f => FORM_MAP[f]) && ["iss", "issl", "rec"].includes(r.role) && r.F && typeof r.F === "object" && typeof r.name === "string"); } catch (e) { return false; } };
 const run = store.sget(RUN_KEY);
 if (!okRun(run)) store.sset(RUN_KEY, null);
+LAST = (r => { try { return r && r.done && r.v === 4 && Array.isArray(r.theory) && r.theory.every(TH) && Array.isArray(r.permits) && r.permits.every(PM) && r.c && FORM_MAP[r.c.kind] && Array.isArray(r.c.forms) && r.c.forms.every(f => FORM_MAP[f]) && ["iss", "issl", "rec"].includes(r.role) && r.F && typeof r.F === "object" && typeof r.name === "string" ? r : null; } catch (e) { return null; } })(store.get(LAST_KEY, null));
 if (L !== "ar" && L !== "en") L = null;
 if (L) setLang(L);
 route = parseHash();

@@ -310,6 +310,38 @@ nav button:hover{transform:translateY(-1px)}
 
 @media (prefers-reduced-motion:reduce){aside>*{animation:none!important}button:hover,nav button:hover{transform:none}}
 </style>
+<style>
+/* ===== Readability pass: a roomier reading column and higher-contrast lesson text,
+   so the explanation reads clearly instead of as a faint, cramped sidebar. Pure CSS;
+   the desktop-widen rule is guarded by min-height so it never touches the phone or
+   landscape-phone layouts, which keep their own grids. ===== */
+
+/* Desktop/tablet-landscape: widen the reading column and give it air. */
+@media (min-width:821px) and (min-height:541px){
+  #app{grid-template-columns:minmax(0,1fr) clamp(400px,34vw,460px)}
+  aside{padding:30px 30px 36px;gap:20px}
+  aside h2{font-size:42px}
+}
+
+/* Body copy you can actually read: brighter, a touch larger, airier. */
+.lead{color:#DADDE3;font-size:16.5px;line-height:1.9}
+.out{font-size:16px;line-height:1.85}
+.out b{font-weight:700}
+.facts li{color:#C4C9D2;font-size:15.5px;line-height:1.75}
+.facts li b{color:#fff;font-weight:700}
+
+/* Kicker + heading read as one clear title block. */
+.kick{font-size:12.5px;margin-bottom:-2px}
+aside h2{margin-bottom:2px}
+
+/* The science box gets a real header instead of a tiny corner tag. */
+.facts{padding-top:42px}
+.facts::before{top:14px;right:16px;font-size:13px;letter-spacing:.02em}
+html[dir=ltr] .facts::before{left:16px;right:auto}
+
+/* The result callout — the "why" of each experiment — reads a step bigger. */
+.out{padding:16px 18px}
+</style>
 </head>
 <body>
 <div id="app">

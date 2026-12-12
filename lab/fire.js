@@ -4,11 +4,11 @@ const L = (l => ["ar", "en", "ur"].includes(l) ? l : "ar")(new URLSearchParams(l
 const V = "202612131000";
 const UI = {
   ar: { title: "مختبر مكافحة الحريق", sub: "أساسيات مكافحة الحريق · تعلّم بالتجربة", back: "رجوع للورشة ←", hint: "اسحب لتدوير المشهد",
-    intro: { eyebrow: "FIRE FIGHTING LAB", title: "مختبر مكافحة الحريق", premise: "ثماني تجارب تفاعلية عن النار وكيف نطفئها. خذ نفسًا، تأمّل اللهب، ثم ابدأ.", cta: "اضغط في أي مكان للبدء" } },
+    intro: { eyebrow: "FIRE FIGHTING LAB", title: "مختبر مكافحة الحريق", premise: "ثماني تجارب تفاعلية عن النار وكيف نطفئها. حرّك المؤشر وتأمّل اللهب، ثم ادخل.", cta: "ادخل المختبر ←" } },
   en: { title: "Fire Fighting Lab", sub: "Fire fighting basics · learn by doing", back: "← Back to workshop", hint: "Drag to rotate the scene",
-    intro: { eyebrow: "FIRE FIGHTING LAB", title: "Fire Fighting Lab", premise: "Eight hands-on experiments on fire and how to put it out. Take a breath, watch the flame, then begin.", cta: "Tap anywhere to begin" } },
+    intro: { eyebrow: "FIRE FIGHTING LAB", title: "Fire Fighting Lab", premise: "Eight hands-on experiments on fire and how to put it out. Move your cursor, watch the flame, then enter.", cta: "Enter the lab →" } },
   ur: { title: "آگ بجھانے کی لیب", sub: "آگ بجھانے کی بنیادی باتیں · تجربے سے سیکھیں", back: "ورکشاپ پر واپس ←", hint: "منظر گھمانے کے لیے کھینچیں",
-    intro: { eyebrow: "FIRE FIGHTING LAB", title: "آگ بجھانے کی لیب", premise: "آگ اور اسے بجھانے کے بارے میں آٹھ تجربات۔ سانس لیں، شعلے کو دیکھیں، پھر شروع کریں۔", cta: "شروع کرنے کے لیے کہیں بھی دبائیں" } }
+    intro: { eyebrow: "FIRE FIGHTING LAB", title: "آگ بجھانے کی لیب", premise: "آگ اور اسے بجھانے کے بارے میں آٹھ تجربات۔ کرسر ہلائیں، شعلے کو دیکھیں، پھر داخل ہوں۔", cta: "لیب میں داخل ہوں ←" } }
 }[L];
 const h = document.documentElement;
 h.lang = L; h.dir = L === "en" ? "ltr" : "rtl";

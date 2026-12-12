@@ -928,47 +928,60 @@ function open(id){const c=CH.find(x=>x.id===id)||CH[0];if(curId===c.id)return;
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id){if(document.body.classList.contains('intro'))enterLab(id);else open(id)}});
 
 // ---------- cinematic intro + procedural ambient fire sound ----------
-// Procedural Web Audio only (no media file) so it respects the page CSP: brown-noise
-// roar through a lowpass + random bandpass bursts for wood crackle, faded in on the
-// viewer's first tap (autoplay needs that gesture). A tap enters the lessons.
+// Procedural Web Audio only (no media file) so it respects the page CSP. The campfire
+// bed layers a low rumble + an airy mid hiss, with frequent varied crackle/pop bursts
+// over it, all through ambGain so the mute toggle and volume ride everything. Audio
+// needs a user gesture, so it arms on the first tap; a second tap (or the CTA) enters.
+const AMB=0.3;
 let AC=null,ambGain=null,crackleOn=false,MUTED=false,entering=false;
+let mx=0,my=0,ax=0,ay=0,moved=false;
 try{MUTED=localStorage.getItem('fireMute')==='1'}catch(e){}
 function sndIcon(){const b=$('#snd');if(b)b.textContent=MUTED?'🔇':'🔊'}
+function noiseSrc(secs,fn){const sr=AC.sampleRate,b=AC.createBuffer(1,(sr*secs)|0,sr),d=b.getChannelData(0);fn(d);const s=AC.createBufferSource();s.buffer=b;s.loop=true;return s}
 function startFireAudio(){
   if(AC)return;
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-  const sr=AC.sampleRate,buf=AC.createBuffer(1,sr*3,sr),d=buf.getChannelData(0);
-  let last=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
-  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=680;lp.Q.value=.6;
-  ambGain=AC.createGain();ambGain.gain.value=0;
-  src.connect(lp);lp.connect(ambGain);ambGain.connect(AC.destination);src.start();
-  ambGain.gain.linearRampToValueAtTime(MUTED?0:.16,AC.currentTime+2.4);
+  ambGain=AC.createGain();ambGain.gain.value=0;ambGain.connect(AC.destination);
+  // low rumble bed (brown noise through a lowpass)
+  let last=0;const low=noiseSrc(4,d=>{for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.4}});
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=340;lp.Q.value=.5;const lg=AC.createGain();lg.gain.value=.85;
+  low.connect(lp);lp.connect(lg);lg.connect(ambGain);low.start();
+  // airy mid body (white noise through a bandpass) — the "roar" of a healthy flame
+  const mid=noiseSrc(3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
+  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=760;bp.Q.value=.7;const mg=AC.createGain();mg.gain.value=.13;
+  mid.connect(bp);bp.connect(mg);mg.connect(ambGain);mid.start();
+  ambGain.gain.linearRampToValueAtTime(MUTED?0:AMB,AC.currentTime+2.2);
   crackleOn=true;crackle();
   const b=$('#snd');if(b){b.hidden=false;sndIcon()}
 }
 function crackle(){
-  if(!AC||!crackleOn)return;
-  if(!MUTED){const n=.045,len=(AC.sampleRate*n)|0,b=AC.createBuffer(1,len,AC.sampleRate),dd=b.getChannelData(0);
-    for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,7);
-    const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100+Math.random()*2800;bp.Q.value=1.8;
-    const g=AC.createGain();g.gain.value=.05+Math.random()*.13;s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start()}
-  setTimeout(crackle,130+Math.random()*680);
+  if(AC&&crackleOn&&!MUTED){
+    const big=Math.random()<.13,n=big?.09:.04,len=(AC.sampleRate*n)|0,b=AC.createBuffer(1,len,AC.sampleRate),dd=b.getChannelData(0);
+    for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,big?5:8);
+    const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';
+    bp.frequency.value=big?500+Math.random()*900:1200+Math.random()*3000;bp.Q.value=big?1.1:2;
+    const g=AC.createGain();g.gain.value=(big?.3:.1)+Math.random()*.12;s.connect(bp);bp.connect(g);g.connect(ambGain);s.start();
+  }
+  if(crackleOn)setTimeout(crackle,55+Math.random()*240);
 }
 function toggleSnd(){MUTED=!MUTED;try{localStorage.setItem('fireMute',MUTED?'1':'0')}catch(e){}
-  if(AC&&ambGain)ambGain.gain.setTargetAtTime(MUTED?0:.16,AC.currentTime,.25);sndIcon()}
+  if(AC&&ambGain)ambGain.gain.setTargetAtTime(MUTED?0:AMB,AC.currentTime,.25);sndIcon()}
 const _sb=$('#snd');if(_sb)_sb.addEventListener('click',toggleSnd);
 function buildIntro(){const ctx=makeCtx();const s=ctx.scene;s.add(logs());
   const ring=mesh(new THREE.TorusGeometry(.64,.03,10,48),M(0x5a3a2a,{roughness:.85}));ring.rotation.x=Math.PI/2;ring.position.y=.03;s.add(ring);
   ctx.fires.push(new Fire(ctx,new THREE.Vector3(0,.18,0),{r:.5,h:1.4,smoke:.08}));
-  let a=0;
   return{ctx,cam:[0,2.0,5.0],target:[0,1.25,0],orbit:false,hint:'',
-    update(dt,t){a+=dt*(RM?0:.09);const r=5.0;camera.position.set(Math.sin(a)*r,1.95+Math.sin(t*.25)*.1,Math.cos(a)*r);camera.lookAt(0,1.25,0)}}}
+    update(dt,t){const idle=moved?0:(RM?0:Math.sin(t*.12)*.14);
+      ax+=((mx*.7+idle)-ax)*Math.min(1,dt*2.5);ay+=(my*.28-ay)*Math.min(1,dt*2.5);
+      const r=5.0;camera.position.set(Math.sin(ax)*r,1.95-ay*1.1+(RM?0:Math.sin(t*.3)*.05),Math.cos(ax)*r);camera.lookAt(0,1.25,0)}}}
 function startIntro(){cur=buildIntro();curId='__intro';camera.position.set(...cur.cam);controls.enabled=false;document.body.classList.add('intro');resize()}
-function enterLab(target){if(entering)return;entering=true;startFireAudio();
+function enterLab(target){if(entering)return;entering=true;startFireAudio();if(AC&&AC.state==='suspended')AC.resume();
   const ov=$('#intro');if(ov)ov.classList.add('hide');
   setTimeout(()=>{document.body.classList.remove('intro');resize();open(typeof target==='string'?target:'tetra');entering=false},900)}
-const _iv=$('#intro');if(_iv)_iv.addEventListener('click',()=>enterLab());
+const _iv=$('#intro');
+if(_iv)_iv.addEventListener('pointerdown',e=>{if(e.target.closest('#inCta'))return;if(!AC)startFireAudio();else enterLab()});
+const _cta=$('#inCta');if(_cta)_cta.addEventListener('click',()=>enterLab());
+addEventListener('pointermove',e=>{if(!document.body.classList.contains('intro'))return;mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;moved=true;if(AC&&AC.state==='suspended')AC.resume()},{passive:true});
 addEventListener('keydown',e=>{if(document.body.classList.contains('intro')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterLab()}});
 
 resize();

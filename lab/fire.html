@@ -347,10 +347,6 @@ html[dir=ltr] .facts::before{left:16px;right:auto}
    A meditative full-bleed fire the viewer watches, then taps to enter the lessons.
    #intro is hidden by default; fire-ar.js adds body.intro at boot to show it, so the
    en/ur builds (no intro code yet) are unaffected. ===== */
-.htools{display:flex;align-items:center;gap:10px}
-.snd{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#F3F4F6;border-radius:99px;width:38px;height:38px;font-size:16px;line-height:1;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
-.snd:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
-
 body.intro #app{grid-template-columns:1fr!important;grid-template-rows:1fr!important;grid-template-areas:"stage"!important}
 body.intro header,body.intro #panel,body.intro #rail,body.intro #hint,body.intro #toast{display:none!important}
 #intro{display:none}
@@ -376,10 +372,7 @@ body.intro #intro{display:flex}
 <div id="app">
   <header>
     <div class="brand"><h1>مختبر مكافحة الحريق</h1><span>أساسيات مكافحة الحريق · تعلّم بالتجربة</span></div>
-    <div class="htools">
-      <button class="snd" id="snd" hidden aria-label="كتم الصوت" title="الصوت">🔊</button>
-      <a class="back" href="../?t=ws&amp;w=fire&amp;lang=ar">رجوع للورشة ←</a>
-    </div>
+    <a class="back" href="../?t=ws&amp;w=fire&amp;lang=ar">رجوع للورشة ←</a>
   </header>
   <div id="stage"><div id="labels"></div><div id="hint">اسحب لتدوير المشهد</div><div id="toast"></div></div>
   <aside id="panel"></aside>
@@ -396,7 +389,7 @@ body.intro #intro{display:flex}
 
 <script src="../shell.js?v=202612121200" data-base="../" data-here="lab"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
-<script type="module" src="fire.js?v=202612131400"></script>
+<script type="module" src="fire.js?v=202612131800"></script>
 <img src="https://enganas.goatcounter.com/count?p=/lab&t=Fire+Lab" alt="" aria-hidden="true" referrerpolicy="no-referrer" style="position:absolute;width:1px;height:1px;border:0;clip:rect(0 0 0 0);overflow:hidden">
 </body>
 </html>

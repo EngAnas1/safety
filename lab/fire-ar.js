@@ -790,7 +790,7 @@ CH.push({id:'pass',name:'ميدان التدريب PASS',build(){
       nozzle.lookAt(aim);
       if(step===1&&inTray){step=2;draw()}
       if(step>=1&&!done){tm+=dt;const te=$('#tm');te&&(te.textContent=tm.toFixed(1)+' ث')}
-      if(hold&&step>=2&&!done){if(step===2){step=3;draw()}sprayStart(agent);
+      if(hold&&step>=2&&!done){if(step===2){step=3;draw()}
         const tip=nozzle.localToWorld(new THREE.Vector3(0,0,.17));const v=aim.clone().sub(tip);const dist=v.length();v.normalize();
         const isC=agent==='CO2',isF=agent==='FOAM';
         for(let i=0;i<12;i++){const sp=dist*R(1.25,1.6);ctx.norm.spawn(tip.x,tip.y,tip.z,v.x*sp+R(-.35,.35),v.y*sp+R(.2,.9),v.z*sp+R(-.35,.35),R(.8,1.3),isF?.1:R(.12,.22),isF?6:3)}
@@ -799,7 +799,6 @@ CH.push({id:'pass',name:'ميدان التدريب PASS',build(){
         if(inTray){baseT+=dt;patches.forEach(p=>{const d=Math.hypot(p.p.x-aim.x,(p.p.z-aim.z)*(.58/SC.sz));if(d<.6){p.life-=dt*(.35+1.4*sweep)*(1-d/.75)}})}
         const o6=$('#o6');if(o6){if(high)o6.innerHTML='<b style="color:var(--alarm)">لا توجّه لأعلى اللهب.</b> نزّل الدائرة على قاعدة الحريق.';else if(sweep<.3)o6.innerHTML='<b>حرّك يمين ويسار</b> وأنت ضاغط، وغطّ كل المساحة.';else o6.innerHTML='<b style="color:var(--ok)">ممتاز، استمر بالكنس</b> حتى تطفي الحريق كله.'}
         const be=$('#base');be&&(be.textContent=(inTray?'على القاعدة ✓':'خارج القاعدة ✗'))}
-      if(!hold||done||step<2)sprayStop();
       lastX=ptr.x;
       // reignition from burning neighbours
       patches.forEach(p=>{if(p.life<.02&&!done){const nb=patches.some(q=>q!==p&&q.life>.6&&Math.hypot(q.p.x-p.p.x,q.p.z-p.p.z)<.7);if(nb&&!(hold&&Math.hypot(p.p.x-aim.x,p.p.z-aim.z)<.6))p.life+=dt*.05}
@@ -920,54 +919,47 @@ rail.innerHTML=CH.map((c,i)=>`<button data-ch="${c.id}"><i>${String(i+1).padStar
 rail.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)location.hash=b.dataset.ch});
 panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&cur)cur.act(b.dataset.act)});
 function open(id){const c=CH.find(x=>x.id===id)||CH[0];if(curId===c.id)return;
-  if(cur){sprayStop();cur.dispose&&cur.dispose();cur.ctx.tags.forEach(o=>o.parent&&o.parent.remove(o));cur.ctx.fires.forEach(f=>f.remove&&f.remove());cur.ctx.scene.traverse(o=>{o.geometry&&o.geometry.dispose()})}
-  if(camera.parent)camera.parent.remove(camera);$('#labels').innerHTML='';curId=c.id;cur=c.build();if(cur.act){const _raw=cur.act.bind(cur);cur.act=a=>{_raw(a);labSfx(curId,a)}}setAmbient(curId);panel.innerHTML=cur.panel();panel.scrollTop=0;
+  if(cur){cur.dispose&&cur.dispose();cur.ctx.tags.forEach(o=>o.parent&&o.parent.remove(o));cur.ctx.fires.forEach(f=>f.remove&&f.remove());cur.ctx.scene.traverse(o=>{o.geometry&&o.geometry.dispose()})}
+  if(camera.parent)camera.parent.remove(camera);$('#labels').innerHTML='';curId=c.id;cur=c.build();panel.innerHTML=cur.panel();panel.scrollTop=0;
   camera.position.set(...cur.cam);controls.target.set(...cur.target);controls.enabled=cur.orbit;controls.minDistance=1.5;controls.maxDistance=14;controls.maxPolarAngle=Math.PI*.49;controls.update();
   hint.textContent=cur.hint;cur.init&&cur.init();
   rail.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ch===c.id));
   const ab=rail.querySelector('.on');ab&&ab.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id){if(document.body.classList.contains('intro'))enterLab(id);else open(id)}});
 
-// ---------- cinematic intro + procedural ambient fire sound ----------
-// Procedural Web Audio only (no media file) so it respects the page CSP. The campfire
-// bed layers a low rumble + an airy mid hiss, with frequent varied crackle/pop bursts
-// over it, all through ambGain so the mute toggle and volume ride everything. Audio
-// needs a user gesture, so it arms on the first tap; a second tap (or the CTA) enters.
-const AMB=0.3;
-let AC=null,ambGain=null,crackleOn=false,MUTED=false,entering=false;
+// ---------- cinematic intro + procedural campfire sound (intro only) ----------
+// Web Audio, no media file (the page CSP allows none). A crackle-forward campfire —
+// frequent pops/snaps over a faint warm bed, not a steady hiss — that plays only on
+// the intro and fades out the moment the viewer enters the lab. Audio needs a gesture,
+// so it arms on the first tap; a second tap (or the CTA) enters and stops the sound.
+let AC=null,ambGain=null,crackleOn=false,entering=false;
 let mx=0,my=0,ax=0,ay=0,moved=false;
-try{MUTED=localStorage.getItem('fireMute')==='1'}catch(e){}
-function sndIcon(){const b=$('#snd');if(b)b.textContent=MUTED?'🔇':'🔊'}
 function noiseSrc(secs,fn){const sr=AC.sampleRate,b=AC.createBuffer(1,(sr*secs)|0,sr),d=b.getChannelData(0);fn(d);const s=AC.createBufferSource();s.buffer=b;s.loop=true;return s}
 function startFireAudio(){
   if(AC)return;
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   ambGain=AC.createGain();ambGain.gain.value=0;ambGain.connect(AC.destination);
-  // low rumble bed (brown noise through a lowpass)
-  let last=0;const low=noiseSrc(4,d=>{for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.4}});
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=340;lp.Q.value=.5;const lg=AC.createGain();lg.gain.value=.85;
+  // faint warm bed, barely there — just so the pops don't sit on pure silence
+  let last=0;const low=noiseSrc(4,d=>{for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3}});
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=150;lp.Q.value=.4;const lg=AC.createGain();lg.gain.value=.05;
   low.connect(lp);lp.connect(lg);lg.connect(ambGain);low.start();
-  // airy mid body (white noise through a bandpass) — the "roar" of a healthy flame
-  const mid=noiseSrc(3,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
-  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=760;bp.Q.value=.7;const mg=AC.createGain();mg.gain.value=.13;
-  mid.connect(bp);bp.connect(mg);mg.connect(ambGain);mid.start();
-  ambGain.gain.linearRampToValueAtTime(MUTED?0:AMB,AC.currentTime+2.2);
+  ambGain.gain.linearRampToValueAtTime(1,AC.currentTime+1.4);
   crackleOn=true;crackle();
-  const b=$('#snd');if(b){b.hidden=false;sndIcon()}
 }
 function crackle(){
-  if(AC&&crackleOn&&!MUTED){
-    const big=Math.random()<.13,n=big?.09:.04,len=(AC.sampleRate*n)|0,b=AC.createBuffer(1,len,AC.sampleRate),dd=b.getChannelData(0);
-    for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,big?5:8);
+  let big=false;
+  if(AC&&crackleOn){
+    big=Math.random()<.2;
+    const n=big?.12:.045,len=(AC.sampleRate*n)|0,b=AC.createBuffer(1,len,AC.sampleRate),dd=b.getChannelData(0);
+    for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,big?4:7);
+    dd[0]=Math.random()*2-1;dd[1]=(Math.random()*2-1)*.8;   // sharp initial pop/snap
     const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';
-    bp.frequency.value=big?500+Math.random()*900:1200+Math.random()*3000;bp.Q.value=big?1.1:2;
-    const g=AC.createGain();g.gain.value=(big?.3:.1)+Math.random()*.12;s.connect(bp);bp.connect(g);g.connect(ambGain);s.start();
+    bp.frequency.value=big?380+Math.random()*700:900+Math.random()*2800;bp.Q.value=big?1:2.3;
+    const g=AC.createGain();g.gain.value=(big?.5:.2)+Math.random()*.15;s.connect(bp);bp.connect(g);g.connect(ambGain);s.start();
   }
-  if(crackleOn)setTimeout(crackle,55+Math.random()*240);
+  if(crackleOn)setTimeout(crackle,38+Math.random()*(big?380:150));
 }
-function toggleSnd(){MUTED=!MUTED;try{localStorage.setItem('fireMute',MUTED?'1':'0')}catch(e){}
-  if(AC&&ambGain){if(MUTED)ambGain.gain.setTargetAtTime(0,AC.currentTime,.25);else setAmbient(curId)}sndIcon()}
-const _sb=$('#snd');if(_sb)_sb.addEventListener('click',toggleSnd);
+function stopFireAudio(){crackleOn=false;if(AC&&ambGain)ambGain.gain.setTargetAtTime(0,AC.currentTime,.12)}
 function buildIntro(){const ctx=makeCtx();const s=ctx.scene;s.add(logs());
   const ring=mesh(new THREE.TorusGeometry(.64,.03,10,48),M(0x5a3a2a,{roughness:.85}));ring.rotation.x=Math.PI/2;ring.position.y=.03;s.add(ring);
   ctx.fires.push(new Fire(ctx,new THREE.Vector3(0,.18,0),{r:.5,h:1.4,smoke:.08}));
@@ -976,59 +968,14 @@ function buildIntro(){const ctx=makeCtx();const s=ctx.scene;s.add(logs());
       ax+=((mx*.7+idle)-ax)*Math.min(1,dt*2.5);ay+=(my*.28-ay)*Math.min(1,dt*2.5);
       const r=5.0;camera.position.set(Math.sin(ax)*r,1.95-ay*1.1+(RM?0:Math.sin(t*.3)*.05),Math.cos(ax)*r);camera.lookAt(0,1.25,0)}}}
 function startIntro(){cur=buildIntro();curId='__intro';camera.position.set(...cur.cam);controls.enabled=false;document.body.classList.add('intro');resize()}
-function enterLab(target){if(entering)return;entering=true;startFireAudio();if(AC&&AC.state==='suspended')AC.resume();
+function enterLab(target){if(entering)return;entering=true;stopFireAudio();
   const ov=$('#intro');if(ov)ov.classList.add('hide');
   setTimeout(()=>{document.body.classList.remove('intro');resize();open(typeof target==='string'?target:'tetra');entering=false},900)}
 const _iv=$('#intro');
-if(_iv)_iv.addEventListener('pointerdown',e=>{if(e.target.closest('#inCta'))return;if(!AC)startFireAudio();else enterLab()});
+if(_iv)_iv.addEventListener('pointerdown',e=>{if(e.target.closest('#inCta'))return;if(!AC){startFireAudio();if(AC&&AC.state==='suspended')AC.resume()}else enterLab()});
 const _cta=$('#inCta');if(_cta)_cta.addEventListener('click',()=>enterLab());
 addEventListener('pointermove',e=>{if(!document.body.classList.contains('intro'))return;mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;moved=true;if(AC&&AC.state==='suspended')AC.resume()},{passive:true});
 addEventListener('keydown',e=>{if(document.body.classList.contains('intro')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterLab()}});
-
-// ---------- lab sound effects (procedural, shares the AudioContext) ----------
-// Per-chapter fire-ambience volume + one-shot action sounds, all synthesised so no
-// media file is ever fetched (the page CSP allows none). labSfx() is the single hook:
-// open() wraps cur.act so every action (button, tag or drag) can voice a sound.
-const CH_AMB={tetra:AMB,stages:AMB,spread:AMB,classes:AMB*.75,anatomy:.05,pass:AMB*.85,sprinkler:.05,quiz:.07};
-function setAmbient(ch){if(AC&&ambGain)ambGain.gain.setTargetAtTime(MUTED?0:(CH_AMB[ch]??AMB),AC.currentTime,.4)}
-function oneNoise(dur,o={}){
-  if(!AC||MUTED)return;const now=AC.currentTime,{type='bandpass',f=2000,q=1,g=.3,a=.04,r=.3}=o;
-  const src=noiseSrc(Math.max(dur+.2,1),d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
-  const flt=AC.createBiquadFilter();flt.type=type;flt.frequency.value=f;flt.Q.value=q;
-  const gn=AC.createGain();gn.gain.setValueAtTime(0,now);gn.gain.linearRampToValueAtTime(g,now+a);
-  gn.gain.setValueAtTime(g,now+Math.max(a,dur-r));gn.gain.linearRampToValueAtTime(0,now+dur);
-  src.connect(flt);flt.connect(gn);gn.connect(AC.destination);src.start(now);src.stop(now+dur+.1);return{flt,gn,now}}
-function tone(freq,dur,o={}){
-  if(!AC||MUTED)return;const now=AC.currentTime,{g=.2,type='sine',a=.005,r=.05}=o;const osc=AC.createOscillator();osc.type=type;osc.frequency.value=freq;
-  const gn=AC.createGain();gn.gain.setValueAtTime(0,now);gn.gain.linearRampToValueAtTime(g,now+a);
-  gn.gain.setValueAtTime(g,now+Math.max(a,dur-r));gn.gain.linearRampToValueAtTime(0,now+dur);
-  osc.connect(gn);gn.connect(AC.destination);osc.start(now);osc.stop(now+dur+.05)}
-function agentSound(ag){
-  if(ag==='water'){oneNoise(1.4,{f:950,q:.8,g:.34,a:.05,r:.5});oneNoise(1.4,{type:'lowpass',f:520,g:.16,a:.05,r:.5})}
-  else if(ag==='foam'){oneNoise(1.6,{f:620,q:.7,g:.28,a:.14,r:.6})}
-  else if(ag==='co2'){oneNoise(1.3,{f:3200,q:.6,g:.3,a:.02,r:.5})}
-  else if(ag==='pow'||ag==='dpow'){oneNoise(1.1,{f:1700,q:.8,g:.3,a:.02,r:.45});oneNoise(.25,{type:'lowpass',f:300,g:.22,a:.01,r:.15})}
-  else if(ag==='wet'){oneNoise(1.3,{f:2200,q:.7,g:.24,a:.05,r:.5})}
-  else if(ag==='blank'){oneNoise(.45,{type:'lowpass',f:200,g:.3,a:.01,r:.3})}}
-function ignite(){oneNoise(.7,{type:'lowpass',f:380,g:.34,a:.02,r:.5});const n=oneNoise(.6,{f:1200,q:.5,g:.22,a:.03,r:.4});if(n){n.flt.frequency.setValueAtTime(400,n.now);n.flt.frequency.exponentialRampToValueAtTime(1600,n.now+.4)}}
-function extinguish(){const n=oneNoise(.9,{f:1600,q:.7,g:.26,a:.02,r:.6});if(n){n.flt.frequency.setValueAtTime(1600,n.now);n.flt.frequency.exponentialRampToValueAtTime(400,n.now+.7)}}
-function whump(){oneNoise(.5,{type:'lowpass',f:180,g:.32,a:.01,r:.35})}
-function bell(freq){[1,2.76,5.4].forEach((m,i)=>tone(freq*m,1.6,{type:'sine',g:i===0?.18:.07,a:.002,r:1.4}))}
-function sprinklerGo(){agentSound('water');oneNoise(2.2,{f:1100,q:.6,g:.3,a:.1,r:1});bell(660);setTimeout(()=>bell(660),500);setTimeout(()=>bell(660),1000)}
-let sprayNodes=null;
-function sprayStart(ag){
-  if(!AC||MUTED||sprayNodes)return;const now=AC.currentTime;
-  const src=noiseSrc(1.5,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});
-  const flt=AC.createBiquadFilter();flt.type='bandpass';flt.frequency.value=ag==='CO2'?3200:ag==='FOAM'?650:1000;flt.Q.value=.8;
-  const gn=AC.createGain();gn.gain.setValueAtTime(0,now);gn.gain.linearRampToValueAtTime(ag==='CO2'?.26:.3,now+.12);
-  src.connect(flt);flt.connect(gn);gn.connect(AC.destination);src.start(now);sprayNodes={src,gn}}
-function sprayStop(){if(!sprayNodes||!AC)return;const{src,gn}=sprayNodes;try{gn.gain.setTargetAtTime(0,AC.currentTime,.08);src.stop(AC.currentTime+.3)}catch(e){}sprayNodes=null}
-function labSfx(ch,a){
-  if(!AC||MUTED||!a)return;
-  if(ch==='tetra'){if(a==='reset')ignite();else if(a==='oxy')whump();else if(a==='fuel'||a==='heat'||a==='chain')extinguish();return}
-  if(ch==='classes'){if(a.slice(0,2)==='a:')agentSound(a.slice(2));return}
-  if(ch==='sprinkler'){if(a==='go')sprinklerGo();return}
-  if(ch==='stages'){if(a==='play'||a.slice(0,2)==='s:')oneNoise(.5,{type:'lowpass',f:420,g:.16,a:.05,r:.4});return}}
 
 resize();
 if(location.hash.slice(1))open(location.hash.slice(1));else startIntro();

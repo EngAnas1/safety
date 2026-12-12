@@ -316,36 +316,48 @@ const btn=(act,html,cls='')=>`<button data-act="${act}" class="${cls}">${html}</
 // 1. Fire tetrahedron
 CH.push({id:'tetra',name:'رباعي الحريق',build(){
   const ctx=makeCtx();const s=ctx.scene;const L=logs();s.add(L);
-  const fire=new Fire(ctx,new THREE.Vector3(0,.18,0),{r:.38,h:1.1,smoke:.2});ctx.fires.push(fire);
-  const T=new THREE.Group();T.position.y=1.15;s.add(T);
-  const k=1.65;const V=[new THREE.Vector3(1,1,1),new THREE.Vector3(1,-1,-1),new THREE.Vector3(-1,1,-1),new THREE.Vector3(-1,-1,1)].map(v=>v.multiplyScalar(k/Math.sqrt(3)));
-  const faces=[{id:'fuel',n:'الوقود',me:'التجويع',c:0xd9822b,v:[1,2,3]},{id:'oxy',n:'الأكسجين',me:'الخنق',c:0x3fa2ff,v:[0,2,3]},{id:'heat',n:'الحرارة',me:'التبريد',c:0xff3d2e,v:[0,1,3]},{id:'chain',n:'التفاعل المتسلسل',me:'كسر التفاعل',c:0xf2c230,v:[0,1,2]}];
-  faces.forEach(f=>{const g=new THREE.BufferGeometry().setFromPoints(f.v.map(i=>V[i]));g.computeVertexNormals();
-    const m=new THREE.MeshStandardMaterial({color:f.c,transparent:true,opacity:.3,side:THREE.DoubleSide,emissive:f.c,emissiveIntensity:.25,depthWrite:false});
-    const me=new THREE.Mesh(g,m);const ed=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:f.c,transparent:true,opacity:.9}));
-    const grp=new THREE.Group();grp.add(me,ed);T.add(grp);f.g=grp;f.m=[m,ed.material];
-    const c=new THREE.Vector3();f.v.forEach(i=>c.add(V[i]));c.divideScalar(3);f.n0=c.clone().normalize();f.tag=tag(ctx,grp,f.n,c.clone().multiplyScalar(1.15),'big');f.tag.style.color='#'+f.c.toString(16).padStart(6,'0');f.on=true;f.k=0});
-  // method props
-  const lid=mesh(new THREE.CylinderGeometry(.75,.75,.06,40),M(0x8d8d8d,{metalness:.7,roughness:.35}));lid.position.y=4;s.add(lid);
+  const fire=new Fire(ctx,new THREE.Vector3(0,.18,0),{r:.4,h:1.15,smoke:.2});ctx.fires.push(fire);
+  const ring=mesh(new THREE.TorusGeometry(.62,.03,10,48),M(0x5a3a2a,{roughness:.85}));ring.rotation.x=Math.PI/2;ring.position.y=.03;s.add(ring);
+  const firePt=new THREE.Vector3(0,.75,0);
+  const beam=(a,b,color)=>{const dir=new THREE.Vector3().subVectors(b,a);const len=dir.length();
+    const o=new THREE.Mesh(new THREE.CylinderGeometry(.012,.055,len,10,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));
+    o.position.copy(a).addScaledVector(dir,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());return o};
+  const els=[{id:'fuel',n:'الوقود',me:'التجويع',c:0xff9d3a,a:45},{id:'oxy',n:'الأكسجين',me:'الخنق',c:0x4bb4ff,a:135},{id:'heat',n:'الحرارة',me:'التبريد',c:0xff4a38,a:225},{id:'chain',n:'التفاعل المتسلسل',me:'كسر التفاعل',c:0xffd24a,a:315}];
+  const RAD=1.8,EY=1.2;
+  els.forEach(f=>{const ang=f.a*Math.PI/180,px=Math.cos(ang)*RAD,pz=Math.sin(ang)*RAD;
+    const g=new THREE.Group();g.position.set(px,EY,pz);s.add(g);f.base=new THREE.Vector3(px,EY,pz);f.out=new THREE.Vector3(px,0,pz).normalize();
+    const core=mesh(new THREE.IcosahedronGeometry(.17,1),new THREE.MeshStandardMaterial({color:f.c,emissive:f.c,emissiveIntensity:.95,roughness:.3,metalness:.1,transparent:true}));g.add(core);
+    const halo=new THREE.Mesh(new THREE.SphereGeometry(.3,20,16),new THREE.MeshBasicMaterial({color:f.c,transparent:true,opacity:.13,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(halo);
+    const bm=beam(f.base,firePt,f.c);s.add(bm);
+    const tg=tag(ctx,g,f.n,new THREE.Vector3(0,.36,0),'big');tg.style.color='#'+f.c.toString(16).padStart(6,'0');
+    Object.assign(f,{g,core,halo,bm,tag:tg,on:true,k:0,ph:Math.random()*6})});
+  // fire blanket deployed when oxygen is removed: cream woven cloth draped over the flame
+  const BW=tex('blanket',256,256,g=>{g.fillStyle='#ece3cf';g.fillRect(0,0,256,256);g.strokeStyle='rgba(150,135,100,.45)';g.lineWidth=2;for(let i=0;i<=256;i+=11){g.beginPath();g.moveTo(i,0);g.lineTo(i,256);g.moveTo(0,i);g.lineTo(256,i);g.stroke()}noise(g,256,256,2600,.1,()=>'#b8a87e');g.strokeStyle='#b23b2e';g.lineWidth=16;g.strokeRect(8,8,240,240)});
+  const bgeo=new THREE.PlaneGeometry(1.8,1.8,22,22);bgeo.rotateX(-Math.PI/2);
+  {const p=bgeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z)/1.25;p.setY(i,Math.max(0,1-r)*.82+Math.cos(x*9)*.02+Math.sin(z*9)*.02)}bgeo.computeVertexNormals()}
+  const blanket=new THREE.Mesh(bgeo,new THREE.MeshStandardMaterial({map:BW,roughness:.96,metalness:0,side:THREE.DoubleSide}));blanket.position.y=5;blanket.castShadow=true;blanket.receiveShadow=true;s.add(blanket);
   let st={method:null,t:0};
-  const self={ctx,cam:[0,2.6,5.4],target:[0,1,0],orbit:true,hint:'اسحب لتدوير الهرم · اضغط أي ضلع لإزالته',
+  const self={ctx,cam:[0,3,6.4],target:[0,1,0],orbit:true,hint:'اسحب لتدوير المشهد · اضغط أي عنصر لإزالته',
    panel:()=>`<div class="kick">الدرس الأول · الحريق وأسبابه</div><h2>رباعي الحريق</h2>
-    <p class="lead">النار تحتاج أربعة عناصر مع بعض. أزل أي عنصر وشاهد كيف ينطفئ الحريق. كل عنصر تزيله هو طريقة من طرق الإطفاء.</p>
-    <div class="btns">${faces.map(f=>btn('f:'+f.id,`<span class="sw" style="background:#${f.c.toString(16).padStart(6,'0')}"></span>أزل ${f.n}<small>${f.me}</small>`)).join('')}</div>
+    <p class="lead">النار محتاجة أربعة عناصر مع بعض. حوالي النار أربع عناصر متوهّجة — أزل أي عنصر وشوف كيف تنطفئ. كل عنصر تزيله هو طريقة من طرق الإطفاء.</p>
+    <div class="btns">${els.map(f=>btn('f:'+f.id,`<span class="sw" style="background:#${f.c.toString(16).padStart(6,'0')}"></span>أزل ${f.n}<small>${f.me}</small>`)).join('')}</div>
     <div class="out" id="o1">النار مشتعلة الآن لأن العناصر الأربعة موجودة: <b>وقود + أكسجين + حرارة + تفاعل متسلسل</b>.</div>
     <div class="btns one">${btn('reset','أعد إشعال الحريق','primary')}</div>
-    <ul class="facts"><li><b>الأكسجين</b> نسبته في الهواء حوالي ٢١٪ (٢٠٫٩٪).</li><li><b>الحرارة</b> لازم توصل المادة لدرجة اشتعالها.</li><li><b>الوقود</b> صلب أو سائل أو غاز.</li></ul>`,
-   act(a){if(a==='reset'){faces.forEach(f=>{f.on=true});st.method=null;fire.T=1;L.position.set(0,0,0);lid.position.y=4;$('#o1').innerHTML='النار مشتعلة الآن لأن العناصر الأربعة موجودة: <b>وقود + أكسجين + حرارة + تفاعل متسلسل</b>.';return}
-     if(a.startsWith('f:')){const f=faces.find(x=>x.id===a.slice(2));if(!f.on)return;f.on=false;st.method=f.id;st.t=0;fire.T=0;
-      const txt={fuel:'<b>التجويع:</b> أبعدنا الوقود عن النار، فما بقي شيء يحترق.',oxy:'<b>الخنق:</b> غطينا النار وقطعنا الأكسجين، مثل الرغوة أو ثاني أكسيد الكربون.',heat:'<b>التبريد:</b> الماء امتص الحرارة لين نزلت تحت درجة الاشتعال.',chain:'<b>كسر التفاعل المتسلسل:</b> البودرة الكيميائية الجافة أوقفت سلسلة التفاعلات.'}[f.id];
+    <ul class="facts"><li><b>الأكسجين</b> نسبته في الهواء حوالي ٢١٪ (٢٠٫٩٪).</li><li><b>الحرارة</b> لازم توصل المادة لدرجة اشتعالها.</li><li><b>بطانية الحريق</b> تخنق اللهب بقطع الأكسجين.</li></ul>`,
+   act(a){if(a==='reset'){els.forEach(f=>{f.on=true});st.method=null;fire.T=1;L.position.x=0;blanket.position.y=5;$('#o1').innerHTML='النار مشتعلة الآن لأن العناصر الأربعة موجودة: <b>وقود + أكسجين + حرارة + تفاعل متسلسل</b>.';return}
+     if(a.startsWith('f:')){const f=els.find(x=>x.id===a.slice(2));if(!f.on)return;f.on=false;st.method=f.id;st.t=0;fire.T=0;
+      const txt={fuel:'<b>التجويع:</b> أبعدنا الوقود عن النار، فما بقي شيء يحترق.',oxy:'<b>الخنق:</b> بطانية الحريق غطّت النار وقطعت عنها الأكسجين.',heat:'<b>التبريد:</b> الماء امتص الحرارة لين نزلت تحت درجة الاشتعال.',chain:'<b>كسر التفاعل المتسلسل:</b> البودرة الكيميائية الجافة أوقفت سلسلة التفاعلات.'}[f.id];
       $('#o1').innerHTML=txt;toast('انطفأ الحريق: '+f.me,'good')}},
-   tagClick:faces.map(f=>[f.tag,'f:'+f.id]),
-   update(dt,t){T.rotation.y+=dt*(RM?0:.25);faces.forEach(f=>{f.k+=((f.on?0:1)-f.k)*Math.min(1,dt*2.5);f.g.position.copy(f.n0).multiplyScalar(f.k*2.2);f.m[0].opacity=.3*(1-f.k);f.m[1].opacity=.9*(1-f.k);f.tag.classList.toggle('ghost',!f.on)});
+   tagClick:els.map(f=>[f.tag,'f:'+f.id]),
+   update(dt,t){els.forEach(f=>{f.k+=((f.on?0:1)-f.k)*Math.min(1,dt*2.5);const kk=f.k;
+      f.g.position.copy(f.base).addScaledVector(f.out,kk*1.1);f.g.position.y=f.base.y+Math.sin(t*1.6+f.ph)*.05+kk*.45;
+      f.g.scale.setScalar(Math.max(.02,1-kk*.7));f.core.material.opacity=1-kk;f.core.material.emissiveIntensity=.95*(1-kk);f.halo.material.opacity=.13*(1-kk);f.bm.material.opacity=.3*Math.max(0,1-kk*1.8);
+      f.tag.classList.toggle('ghost',!f.on)});
      st.t+=dt;const m=st.method;
      if(m==='fuel')L.position.x+=(3-L.position.x)*Math.min(1,dt*1.5);
-     if(m==='oxy')lid.position.y+=(.5-lid.position.y)*Math.min(1,dt*3);
-     if(m==='heat'&&st.t<2.5)for(let i=0;i<10;i++)ctx.add.spawn(R(-1.5,-1.2),2.6,R(-.2,.2),R(2.2,3),R(.5,1.5),R(-.3,.3),.9,.06,2);
-     if(m==='chain'&&st.t<2.5)for(let i=0;i<6;i++)ctx.norm.spawn(R(1.3,1.5),1.4,R(-.2,.2),R(-3,-2.2),R(-.4,.4),R(-.5,.5),1.6,.25,3);
+     if(m==='oxy')blanket.position.y+=(0-blanket.position.y)*Math.min(1,dt*3.2);
+     if(m==='heat'&&st.t<2.5)for(let i=0;i<10;i++)ctx.add.spawn(R(-.35,.35),2.8,R(-.35,.35),R(-.3,.3),R(-2.6,-1.9),R(-.3,.3),.9,.05,2);
+     if(m==='chain'&&st.t<2.5)for(let i=0;i<6;i++)ctx.norm.spawn(R(1.2,1.5),1.4,R(-.2,.2),R(-3,-2.2),R(-.4,.4),R(-.5,.5),1.6,.25,3);
    }};
   self.tagClick.forEach(([el,a])=>{el.classList.add('hot');el.addEventListener('click',()=>self.act(a))});
   return self}});

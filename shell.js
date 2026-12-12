@@ -47,7 +47,7 @@
     if (ss.get("xs_site") === "1") document.documentElement.classList.add("xs-fromsite");
     return;
   }
-  if (here === "lab" && ss.get("xs_site") !== "1") {
+  if (here === "lab") {
     document.documentElement.classList.add("xs-solo");
     return;
   }

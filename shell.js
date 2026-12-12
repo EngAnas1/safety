@@ -2,7 +2,7 @@
    Builds links only from fixed paths (no user input reaches the markup). Re-renders when the page language changes. */
 (() => {
   "use strict";
-  if (window.top !== window.self) return;
+  if (window.top !== window.self) { try { window.top.location = window.location.href; } catch (e) { document.documentElement.style.display = "none"; } return; }
   const base = (document.currentScript && document.currentScript.dataset.base) || "";
   const here = document.currentScript && document.currentScript.dataset.here || "";
   const SVG = d => `<svg class="xs-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

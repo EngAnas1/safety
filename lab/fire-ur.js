@@ -472,7 +472,7 @@ CH.push({id:'classes',name:'آگ کی کلاسیں',build(){
     const wp=new THREE.Vector3(...fp);g.updateMatrixWorld();g.localToWorld(wp);
     const f=new Fire(ctx,wp,{r:fr,h:fh,smoke:white?.05:.2,white});ctx.fires.push(f);
     if(c.k==='C')g.userData.spark=true;
-    const t=tag(ctx,g,`<span class="cls" style="background:${c.c}">${c.k}</span> ${c.n}`,new THREE.Vector3(0,-.05,.95),'hot');t.addEventListener('click',()=>self.act('c:'+i));
+    const t=tag(ctx,g,`<span class="cls" style="background:${c.c}">${c.k}</span>`,new THREE.Vector3(0,.05,.5),'hot cbadge');t.addEventListener('click',()=>self.act('c:'+i));
     objs.push({c,g,f,wp,sg})});
   let sel=0,spray=null;
   function pick(i){sel=i;const o=objs[i];o.f.T=1;spray=null;$('#c-n').innerHTML=`<span class="cls" style="background:${o.c.c}">${o.c.k}</span> &nbsp;${o.c.n}`;$('#c-d').textContent=o.c.d;$('#o4').innerHTML='اس آگ کے لیے مناسب بجھانے والا مادہ منتخب کریں۔';

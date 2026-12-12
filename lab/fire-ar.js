@@ -927,39 +927,23 @@ function open(id){const c=CH.find(x=>x.id===id)||CH[0];if(curId===c.id)return;
   const ab=rail.querySelector('.on');ab&&ab.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id){if(document.body.classList.contains('intro'))enterLab(id);else open(id)}});
 
-// ---------- cinematic intro + procedural campfire sound (intro only) ----------
-// Web Audio, no media file (the page CSP allows none). A crackle-forward campfire —
-// frequent pops/snaps over a faint warm bed, not a steady hiss — that plays only on
-// the intro and fades out the moment the viewer enters the lab. Audio needs a gesture,
+// ---------- cinematic intro + real campfire sound (intro only) ----------
+// Plays a licensed campfire recording (lab/fire.mp3, CSP media-src 'self'), looped, on
+// the intro only, fading out the moment the viewer enters. Audio needs a user gesture,
 // so it arms on the first tap; a second tap (or the CTA) enters and stops the sound.
-let AC=null,ambGain=null,crackleOn=false,entering=false;
+let entering=false,armed=false,AC=null,fireGain=null;
 let mx=0,my=0,ax=0,ay=0,moved=false;
-function noiseSrc(secs,fn){const sr=AC.sampleRate,b=AC.createBuffer(1,(sr*secs)|0,sr),d=b.getChannelData(0);fn(d);const s=AC.createBufferSource();s.buffer=b;s.loop=true;return s}
-function startFireAudio(){
-  if(AC)return;
-  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-  ambGain=AC.createGain();ambGain.gain.value=0;ambGain.connect(AC.destination);
-  // faint warm bed, barely there — just so the pops don't sit on pure silence
-  let last=0;const low=noiseSrc(4,d=>{for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3}});
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=150;lp.Q.value=.4;const lg=AC.createGain();lg.gain.value=.05;
-  low.connect(lp);lp.connect(lg);lg.connect(ambGain);low.start();
-  ambGain.gain.linearRampToValueAtTime(1,AC.currentTime+1.4);
-  crackleOn=true;crackle();
-}
-function crackle(){
-  let big=false;
-  if(AC&&crackleOn){
-    big=Math.random()<.2;
-    const n=big?.12:.045,len=(AC.sampleRate*n)|0,b=AC.createBuffer(1,len,AC.sampleRate),dd=b.getChannelData(0);
-    for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,big?4:7);
-    dd[0]=Math.random()*2-1;dd[1]=(Math.random()*2-1)*.8;   // sharp initial pop/snap
-    const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';
-    bp.frequency.value=big?380+Math.random()*700:900+Math.random()*2800;bp.Q.value=big?1:2.3;
-    const g=AC.createGain();g.gain.value=(big?.5:.2)+Math.random()*.15;s.connect(bp);bp.connect(g);g.connect(ambGain);s.start();
-  }
-  if(crackleOn)setTimeout(crackle,38+Math.random()*(big?380:150));
-}
-function stopFireAudio(){crackleOn=false;if(AC&&ambGain)ambGain.gain.setTargetAtTime(0,AC.currentTime,.12)}
+const fireSnd=$('#fireSnd');
+// Fade on the Web Audio clock (not a JS timer) so it stays smooth regardless of
+// tab/timer throttling. The media element feeds a gain node we ramp.
+function fireGraph(){if(AC||!fireSnd)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
+  const src=AC.createMediaElementSource(fireSnd);fireGain=AC.createGain();fireGain.gain.value=.0001;src.connect(fireGain);fireGain.connect(AC.destination)}catch(e){AC=null}}
+function startFireAudio(){if(!fireSnd||!fireSnd.paused)return;fireGraph();if(AC&&AC.state==='suspended')AC.resume();
+  const p=fireSnd.play();if(p&&p.catch)p.catch(()=>{});
+  if(fireGain){const n=AC.currentTime;fireGain.gain.cancelScheduledValues(n);fireGain.gain.setValueAtTime(Math.max(.0001,fireGain.gain.value),n);fireGain.gain.exponentialRampToValueAtTime(1,n+1.3)}else fireSnd.volume=1}
+function stopFireAudio(){if(!fireSnd)return;
+  if(fireGain){const n=AC.currentTime;fireGain.gain.cancelScheduledValues(n);fireGain.gain.setValueAtTime(Math.max(.0001,fireGain.gain.value),n);fireGain.gain.exponentialRampToValueAtTime(.0001,n+.5)}
+  setTimeout(()=>{try{fireSnd.pause()}catch(e){}},650)}
 function buildIntro(){const ctx=makeCtx();const s=ctx.scene;s.add(logs());
   const ring=mesh(new THREE.TorusGeometry(.64,.03,10,48),M(0x5a3a2a,{roughness:.85}));ring.rotation.x=Math.PI/2;ring.position.y=.03;s.add(ring);
   ctx.fires.push(new Fire(ctx,new THREE.Vector3(0,.18,0),{r:.5,h:1.4,smoke:.08}));
@@ -972,9 +956,9 @@ function enterLab(target){if(entering)return;entering=true;stopFireAudio();
   const ov=$('#intro');if(ov)ov.classList.add('hide');
   setTimeout(()=>{document.body.classList.remove('intro');resize();open(typeof target==='string'?target:'tetra');entering=false},900)}
 const _iv=$('#intro');
-if(_iv)_iv.addEventListener('pointerdown',e=>{if(e.target.closest('#inCta'))return;if(!AC){startFireAudio();if(AC&&AC.state==='suspended')AC.resume()}else enterLab()});
+if(_iv)_iv.addEventListener('pointerdown',e=>{if(e.target.closest('#inCta'))return;if(!armed){armed=true;startFireAudio()}else enterLab()});
 const _cta=$('#inCta');if(_cta)_cta.addEventListener('click',()=>enterLab());
-addEventListener('pointermove',e=>{if(!document.body.classList.contains('intro'))return;mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;moved=true;if(AC&&AC.state==='suspended')AC.resume()},{passive:true});
+addEventListener('pointermove',e=>{if(!document.body.classList.contains('intro'))return;mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;moved=true},{passive:true});
 addEventListener('keydown',e=>{if(document.body.classList.contains('intro')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterLab()}});
 
 resize();

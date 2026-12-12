@@ -333,8 +333,8 @@ CH.push({id:'tetra',name:'رباعي الحريق',build(){
     Object.assign(f,{g,core,halo,bm,tag:tg,on:true,k:0,ph:Math.random()*6})});
   // fire blanket deployed when oxygen is removed: cream woven cloth draped over the flame
   const BW=tex('blanket',256,256,g=>{g.fillStyle='#ece3cf';g.fillRect(0,0,256,256);g.strokeStyle='rgba(150,135,100,.45)';g.lineWidth=2;for(let i=0;i<=256;i+=11){g.beginPath();g.moveTo(i,0);g.lineTo(i,256);g.moveTo(0,i);g.lineTo(256,i);g.stroke()}noise(g,256,256,2600,.1,()=>'#b8a87e');g.strokeStyle='#b23b2e';g.lineWidth=16;g.strokeRect(8,8,240,240)});
-  const bgeo=new THREE.PlaneGeometry(1.8,1.8,22,22);bgeo.rotateX(-Math.PI/2);
-  {const p=bgeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z)/1.25;p.setY(i,Math.max(0,1-r)*.82+Math.cos(x*9)*.02+Math.sin(z*9)*.02)}bgeo.computeVertexNormals()}
+  const bgeo=new THREE.PlaneGeometry(1.9,1.9,26,26);bgeo.rotateX(-Math.PI/2);
+  {const p=bgeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),rn=Math.hypot(x,z)/1.1;const dome=Math.cos(Math.min(1,rn)*Math.PI/2)*.5;const droop=-Math.max(0,rn-.82)*.35;p.setY(i,dome+droop+Math.cos(x*6)*.012+Math.sin(z*6)*.012)}bgeo.computeVertexNormals()}
   const blanket=new THREE.Mesh(bgeo,new THREE.MeshStandardMaterial({map:BW,roughness:.96,metalness:0,side:THREE.DoubleSide}));blanket.position.y=5;blanket.castShadow=true;blanket.receiveShadow=true;s.add(blanket);
   let st={method:null,t:0};
   const self={ctx,cam:[0,3,6.4],target:[0,1,0],orbit:true,hint:'اسحب لتدوير المشهد · اضغط أي عنصر لإزالته',
@@ -355,7 +355,7 @@ CH.push({id:'tetra',name:'رباعي الحريق',build(){
       f.tag.classList.toggle('ghost',!f.on)});
      st.t+=dt;const m=st.method;
      if(m==='fuel')L.position.x+=(3-L.position.x)*Math.min(1,dt*1.5);
-     if(m==='oxy')blanket.position.y+=(0-blanket.position.y)*Math.min(1,dt*3.2);
+     if(m==='oxy')blanket.position.y+=(.06-blanket.position.y)*Math.min(1,dt*3.2);
      if(m==='heat'&&st.t<2.5)for(let i=0;i<10;i++)ctx.add.spawn(R(-.35,.35),2.8,R(-.35,.35),R(-.3,.3),R(-2.6,-1.9),R(-.3,.3),.9,.05,2);
      if(m==='chain'&&st.t<2.5)for(let i=0;i<6;i++)ctx.norm.spawn(R(1.2,1.5),1.4,R(-.2,.2),R(-3,-2.2),R(-.4,.4),R(-.5,.5),1.6,.25,3);
    }};

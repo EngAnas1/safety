@@ -259,6 +259,57 @@ html[lang=ur]{--display:"Noto Nastaliq Urdu","Zain",serif;--body:"Noto Naskh Ara
 html[lang=ur] .step i{font-family:"Zain",sans-serif}
 @media (min-width:961px){html.xs #app{height:100vh}}
 </style>
+<style>
+/* ===== Premium polish: depth on the 3D stage, staggered panel entrance, lively
+   controls. Pure CSS — the 3D scene, logic and the inline script hash are untouched. ===== */
+
+/* Cinematic vignette over the stage so the scene reads as a lit render, not a flat box. */
+#stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(135% 115% at 50% 40%,transparent 56%,rgba(4,2,2,.5) 100%)}
+#labels,#leaders,#hint,#toast{z-index:2}
+
+/* Chapters glide in: each panel block rises and fades, lightly staggered. Runs once per
+   chapter switch (the panel is rebuilt only then), so the simulation never flickers. */
+@keyframes labRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+aside>*{animation:labRise .5s cubic-bezier(.22,.61,.36,1) both}
+aside>*:nth-child(2){animation-delay:.05s}
+aside>*:nth-child(3){animation-delay:.1s}
+aside>*:nth-child(4){animation-delay:.15s}
+aside>*:nth-child(5){animation-delay:.2s}
+aside>*:nth-child(n+6){animation-delay:.25s}
+
+/* Hairline accent under the header. */
+header{position:relative}
+header::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,59,59,.55),transparent)}
+
+/* Controls feel alive: lift on hover, press on click, deeper shadows. */
+button{transition:background .15s,border-color .15s,transform .12s ease,box-shadow .2s ease,color .15s}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button.primary{box-shadow:0 12px 30px -12px rgba(255,59,59,.9)}
+button.primary:hover{box-shadow:0 16px 38px -12px rgba(255,59,59,1)}
+aside .btns button.primary{box-shadow:0 12px 30px -14px rgba(255,181,71,.95)}
+
+/* Cards and callouts get real depth. */
+.out,.facts{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 44px -34px rgba(0,0,0,.9)}
+.tag{box-shadow:0 8px 20px -10px rgba(0,0,0,.75)}
+.tag.big{box-shadow:0 12px 26px -12px rgba(0,0,0,.85)}
+.tag.co{box-shadow:0 6px 16px -8px rgba(0,0,0,.7)}
+
+/* Slim, on-theme scrollbar for the lesson panel. */
+aside{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+aside::-webkit-scrollbar{width:8px}
+aside::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:99px}
+aside::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.26)}
+aside::-webkit-scrollbar-track{background:transparent}
+
+/* Rail chips lift on hover too. */
+nav button{transition:background .15s,border-color .15s,transform .12s ease,box-shadow .2s ease,color .15s}
+nav button:hover{transform:translateY(-1px)}
+
+@media (prefers-reduced-motion:reduce){aside>*{animation:none!important}button:hover,nav button:hover{transform:none}}
+</style>
 </head>
 <body>
 <div id="app">

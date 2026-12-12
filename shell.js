@@ -47,10 +47,7 @@
     if (ss.get("xs_site") === "1") document.documentElement.classList.add("xs-fromsite");
     return;
   }
-  if (here === "lab") {
-    document.documentElement.classList.add("xs-solo");
-    return;
-  }
+  if (here === "lab") return; // lab never shows the site nav; its own top back button stays
   const tel = (typeof CONFIG !== "undefined" && CONFIG.ownerIntl ? String(CONFIG.ownerIntl) : "966543194250").replace(/\D/g, "");
   const show = typeof CONFIG !== "undefined" && CONFIG.ownerPhone ? String(CONFIG.ownerPhone) : "054 319 4250";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

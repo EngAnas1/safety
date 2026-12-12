@@ -914,8 +914,39 @@ function open(id){const c=CH.find(x=>x.id===id)||CH[0];if(curId===c.id)return;
   hint.textContent=cur.hint;cur.init&&cur.init();
   rail.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ch===c.id));
   const ab=rail.querySelector('.on');ab&&ab.scrollIntoView({block:'nearest',inline:'nearest'})}
-addEventListener('hashchange',()=>open(location.hash.slice(1)));
-resize();open(location.hash.slice(1)||'tetra');
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id){if(document.body.classList.contains('intro'))enterLab(id);else open(id)}});
+
+// ---------- cinematic intro + real campfire sound (intro only) ----------
+let entering=false,armed=false,AC=null,fireGain=null;
+let mx=0,my=0,ax=0,ay=0,moved=false;
+const fireSnd=$('#fireSnd');
+function fireGraph(){if(AC||!fireSnd)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
+  const src=AC.createMediaElementSource(fireSnd);fireGain=AC.createGain();fireGain.gain.value=.0001;src.connect(fireGain);fireGain.connect(AC.destination)}catch(e){AC=null}}
+function startFireAudio(){if(!fireSnd||!fireSnd.paused)return;fireGraph();if(AC&&AC.state==='suspended')AC.resume();
+  const p=fireSnd.play();if(p&&p.catch)p.catch(()=>{});
+  if(fireGain){const n=AC.currentTime;fireGain.gain.cancelScheduledValues(n);fireGain.gain.setValueAtTime(Math.max(.0001,fireGain.gain.value),n);fireGain.gain.exponentialRampToValueAtTime(1,n+1.3)}else fireSnd.volume=1}
+function stopFireAudio(){if(!fireSnd)return;
+  if(fireGain){const n=AC.currentTime;fireGain.gain.cancelScheduledValues(n);fireGain.gain.setValueAtTime(Math.max(.0001,fireGain.gain.value),n);fireGain.gain.exponentialRampToValueAtTime(.0001,n+.5)}
+  setTimeout(()=>{try{fireSnd.pause()}catch(e){}},650)}
+function buildIntro(){const ctx=makeCtx();const s=ctx.scene;s.add(logs());
+  const ring=mesh(new THREE.TorusGeometry(.64,.03,10,48),M(0x5a3a2a,{roughness:.85}));ring.rotation.x=Math.PI/2;ring.position.y=.03;s.add(ring);
+  ctx.fires.push(new Fire(ctx,new THREE.Vector3(0,.18,0),{r:.5,h:1.4,smoke:.08}));
+  return{ctx,cam:[0,2.0,5.0],target:[0,1.25,0],orbit:false,hint:'',
+    update(dt,t){const idle=moved?0:(RM?0:Math.sin(t*.12)*.14);
+      ax+=((mx*.7+idle)-ax)*Math.min(1,dt*2.5);ay+=(my*.28-ay)*Math.min(1,dt*2.5);
+      const r=5.0;camera.position.set(Math.sin(ax)*r,1.95-ay*1.1+(RM?0:Math.sin(t*.3)*.05),Math.cos(ax)*r);camera.lookAt(0,1.25,0)}}}
+function startIntro(){cur=buildIntro();curId='__intro';camera.position.set(...cur.cam);controls.enabled=false;document.body.classList.add('intro');resize()}
+function enterLab(target){if(entering)return;entering=true;stopFireAudio();
+  const ov=$('#intro');if(ov)ov.classList.add('hide');
+  setTimeout(()=>{document.body.classList.remove('intro');resize();open(typeof target==='string'?target:'tetra');entering=false},900)}
+const _iv=$('#intro');
+if(_iv)_iv.addEventListener('pointerdown',e=>{if(e.target.closest('#inCta'))return;if(!armed){armed=true;startFireAudio()}else enterLab()});
+const _cta=$('#inCta');if(_cta)_cta.addEventListener('click',()=>enterLab());
+addEventListener('pointermove',e=>{if(!document.body.classList.contains('intro'))return;mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;moved=true},{passive:true});
+addEventListener('keydown',e=>{if(document.body.classList.contains('intro')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterLab()}});
+
+resize();
+if(location.hash.slice(1))open(location.hash.slice(1));else startIntro();
 const clk=new THREE.Clock();let T=0;
 renderer.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);T+=dt;if(!cur)return;
   cur.ctx.fires.forEach(f=>f.update(dt,T));cur.update(dt,T);cur.ctx.add.update(dt);cur.ctx.norm.update(dt);

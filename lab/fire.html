@@ -28,7 +28,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zain:wght@400;700;800;900&family=Lalezar&family=Readex+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zain:wght@400;700;800;900&family=Lalezar&family=Readex+Pro:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one-screen lab — 3D stage fills the view, an RTL control panel on the right, chapter rail along the bottom. Single dark "ember" world by design. */
 :root{
@@ -342,21 +342,58 @@ html[dir=ltr] .facts::before{left:16px;right:auto}
 /* The result callout — the "why" of each experiment — reads a step bigger. */
 .out{padding:16px 18px}
 </style>
+<style>
+/* ===== Cinematic intro + ambient-sound control =====
+   A meditative full-bleed fire the viewer watches, then taps to enter the lessons.
+   #intro is hidden by default; fire-ar.js adds body.intro at boot to show it, so the
+   en/ur builds (no intro code yet) are unaffected. ===== */
+.htools{display:flex;align-items:center;gap:10px}
+.snd{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#F3F4F6;border-radius:99px;width:38px;height:38px;font-size:16px;line-height:1;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+.snd:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+
+body.intro #app{grid-template-columns:1fr!important;grid-template-rows:1fr!important;grid-template-areas:"stage"!important}
+body.intro header,body.intro #panel,body.intro #rail,body.intro #hint,body.intro #toast{display:none!important}
+#intro{display:none}
+body.intro #intro{display:flex}
+#intro{position:fixed;inset:0;z-index:60;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;cursor:pointer;
+  padding:0 24px 7vh;background:linear-gradient(to bottom,transparent 34%,rgba(7,8,11,.6) 52%,rgba(7,8,11,.9) 74%,rgba(7,8,11,.98) 100%);
+  -webkit-tap-highlight-color:transparent;transition:opacity .9s ease}
+#intro.hide{opacity:0;pointer-events:none}
+.in-inner{max-width:640px;display:flex;flex-direction:column;align-items:center;gap:13px;animation:inUp 1.3s cubic-bezier(.2,.7,.2,1) both}
+.in-eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.34em;color:#FF6A57}
+.in-title{font-family:var(--display);font-weight:900;font-size:clamp(38px,5.6vw,68px);line-height:1.0;margin:0;color:#F3ECE2;letter-spacing:-.01em;text-shadow:0 6px 36px rgba(0,0,0,.7)}
+.in-premise{font-family:var(--body);font-size:clamp(14.5px,2.1vw,18px);line-height:1.8;color:#DCE0E6;margin:0;max-width:42ch;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.in-cta{margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.16em;color:#F3ECE2;border:1px solid rgba(243,236,226,.4);border-radius:99px;padding:13px 26px;animation:inPulse 2.6s ease-in-out infinite}
+@keyframes inUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes inPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.in-inner,.in-cta{animation:none}}
+</style>
 </head>
 <body>
 <div id="app">
   <header>
     <div class="brand"><h1>مختبر مكافحة الحريق</h1><span>أساسيات مكافحة الحريق · تعلّم بالتجربة</span></div>
-    <a class="back" href="../?t=ws&amp;w=fire&amp;lang=ar">رجوع للورشة ←</a>
+    <div class="htools">
+      <button class="snd" id="snd" hidden aria-label="كتم الصوت" title="الصوت">🔊</button>
+      <a class="back" href="../?t=ws&amp;w=fire&amp;lang=ar">رجوع للورشة ←</a>
+    </div>
   </header>
   <div id="stage"><div id="labels"></div><div id="hint">اسحب لتدوير المشهد</div><div id="toast"></div></div>
   <aside id="panel"></aside>
   <nav id="rail"></nav>
 </div>
+<div id="intro" aria-hidden="true">
+  <div class="in-inner">
+    <div class="in-eyebrow" id="inEyebrow">FIRE FIGHTING LAB</div>
+    <h1 class="in-title" id="inTitle">مختبر مكافحة الحريق</h1>
+    <p class="in-premise" id="inPremise">ثماني تجارب تفاعلية عن النار وكيف نطفئها. خذ نفسًا، تأمّل اللهب، ثم ابدأ.</p>
+    <div class="in-cta" id="inCta">اضغط في أي مكان للبدء</div>
+  </div>
+</div>
 
 <script src="../shell.js?v=202612121200" data-base="../" data-here="lab"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
-<script type="module" src="fire.js?v=202611301510"></script>
+<script type="module" src="fire.js?v=202612131000"></script>
 <img src="https://enganas.goatcounter.com/count?p=/lab&t=Fire+Lab" alt="" aria-hidden="true" referrerpolicy="no-referrer" style="position:absolute;width:1px;height:1px;border:0;clip:rect(0 0 0 0);overflow:hidden">
 </body>
 </html>

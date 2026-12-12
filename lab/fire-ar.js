@@ -925,8 +925,54 @@ function open(id){const c=CH.find(x=>x.id===id)||CH[0];if(curId===c.id)return;
   hint.textContent=cur.hint;cur.init&&cur.init();
   rail.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ch===c.id));
   const ab=rail.querySelector('.on');ab&&ab.scrollIntoView({block:'nearest',inline:'nearest'})}
-addEventListener('hashchange',()=>open(location.hash.slice(1)));
-resize();open(location.hash.slice(1)||'tetra');
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id){if(document.body.classList.contains('intro'))enterLab(id);else open(id)}});
+
+// ---------- cinematic intro + procedural ambient fire sound ----------
+// Procedural Web Audio only (no media file) so it respects the page CSP: brown-noise
+// roar through a lowpass + random bandpass bursts for wood crackle, faded in on the
+// viewer's first tap (autoplay needs that gesture). A tap enters the lessons.
+let AC=null,ambGain=null,crackleOn=false,MUTED=false,entering=false;
+try{MUTED=localStorage.getItem('fireMute')==='1'}catch(e){}
+function sndIcon(){const b=$('#snd');if(b)b.textContent=MUTED?'🔇':'🔊'}
+function startFireAudio(){
+  if(AC)return;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const sr=AC.sampleRate,buf=AC.createBuffer(1,sr*3,sr),d=buf.getChannelData(0);
+  let last=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=680;lp.Q.value=.6;
+  ambGain=AC.createGain();ambGain.gain.value=0;
+  src.connect(lp);lp.connect(ambGain);ambGain.connect(AC.destination);src.start();
+  ambGain.gain.linearRampToValueAtTime(MUTED?0:.16,AC.currentTime+2.4);
+  crackleOn=true;crackle();
+  const b=$('#snd');if(b){b.hidden=false;sndIcon()}
+}
+function crackle(){
+  if(!AC||!crackleOn)return;
+  if(!MUTED){const n=.045,len=(AC.sampleRate*n)|0,b=AC.createBuffer(1,len,AC.sampleRate),dd=b.getChannelData(0);
+    for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,7);
+    const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100+Math.random()*2800;bp.Q.value=1.8;
+    const g=AC.createGain();g.gain.value=.05+Math.random()*.13;s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start()}
+  setTimeout(crackle,130+Math.random()*680);
+}
+function toggleSnd(){MUTED=!MUTED;try{localStorage.setItem('fireMute',MUTED?'1':'0')}catch(e){}
+  if(AC&&ambGain)ambGain.gain.setTargetAtTime(MUTED?0:.16,AC.currentTime,.25);sndIcon()}
+const _sb=$('#snd');if(_sb)_sb.addEventListener('click',toggleSnd);
+function buildIntro(){const ctx=makeCtx();const s=ctx.scene;s.add(logs());
+  const ring=mesh(new THREE.TorusGeometry(.64,.03,10,48),M(0x5a3a2a,{roughness:.85}));ring.rotation.x=Math.PI/2;ring.position.y=.03;s.add(ring);
+  ctx.fires.push(new Fire(ctx,new THREE.Vector3(0,.18,0),{r:.5,h:1.4,smoke:.08}));
+  let a=0;
+  return{ctx,cam:[0,2.0,5.0],target:[0,1.25,0],orbit:false,hint:'',
+    update(dt,t){a+=dt*(RM?0:.09);const r=5.0;camera.position.set(Math.sin(a)*r,1.95+Math.sin(t*.25)*.1,Math.cos(a)*r);camera.lookAt(0,1.25,0)}}}
+function startIntro(){cur=buildIntro();curId='__intro';camera.position.set(...cur.cam);controls.enabled=false;document.body.classList.add('intro');resize()}
+function enterLab(target){if(entering)return;entering=true;startFireAudio();
+  const ov=$('#intro');if(ov)ov.classList.add('hide');
+  setTimeout(()=>{document.body.classList.remove('intro');resize();open(typeof target==='string'?target:'tetra');entering=false},900)}
+const _iv=$('#intro');if(_iv)_iv.addEventListener('click',()=>enterLab());
+addEventListener('keydown',e=>{if(document.body.classList.contains('intro')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterLab()}});
+
+resize();
+if(location.hash.slice(1))open(location.hash.slice(1));else startIntro();
 const clk=new THREE.Clock();let T=0;
 renderer.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);T+=dt;if(!cur)return;
   cur.ctx.fires.forEach(f=>f.update(dt,T));cur.update(dt,T);cur.ctx.add.update(dt);cur.ctx.norm.update(dt);

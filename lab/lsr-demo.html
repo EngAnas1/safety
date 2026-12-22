@@ -97,11 +97,58 @@ body{
 .node.fill .badge{background:#fff;color:var(--blue)}
 
 .node{position:relative}
-.node:hover,.node:focus-within{transform:translateX(var(--dx)) scale(1.05);z-index:9}
-.node:hover .pill,.node:focus-within .pill{box-shadow:var(--shadow-hi)}
-.node:hover .tx .d,.node:focus-within .tx .d{max-height:140px;opacity:1;margin-top:6px}
+.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx)) scale(1.07);z-index:9}
+.node:hover .pill,.node:has(:focus-visible) .pill{box-shadow:var(--shadow-hi)}
+.node:hover .tx .d,.node:has(:focus-visible) .tx .d{max-height:140px;opacity:1;margin-top:6px}
 .node a.hit{position:absolute;inset:0;border-radius:30px;outline:none;z-index:2}
 .node a.hit:focus-visible ~ .row .pill{outline:3px solid var(--cyan);outline-offset:3px}
+
+/* ---- hub opens the all-rules clip ---- */
+.hub{transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.hub:hover,.hub:has(:focus-visible){transform:scale(1.12);z-index:10;box-shadow:0 34px 70px -18px rgba(0,255,134,.45)}
+.hub:hover::before,.hub:has(:focus-visible)::before{opacity:0}
+.hub .cue{display:grid;justify-items:center;gap:4px;max-height:0;opacity:0;overflow:hidden;padding:0 26px;color:var(--blue);
+  font-size:13px;font-weight:800;line-height:1.35;transition:max-height .4s var(--ease),opacity .3s}
+.hub .cue svg{width:26px;height:26px}
+.hub:hover .cue,.hub:has(:focus-visible) .cue{max-height:80px;opacity:1}
+.hub:hover h1,.hub:has(:focus-visible) h1{font-size:19px}
+.hub a{position:absolute;inset:0;border-radius:inherit;z-index:2;outline:none}
+.hub a:focus-visible{outline:3px solid var(--cyan);outline-offset:5px}
+.hub .in{display:grid;gap:4px}
+
+/* ---- rule / video dialog ---- */
+body:has(dialog[open]){overflow:hidden}
+dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:1px solid rgba(255,255,255,.14);
+  border-radius:24px;background:#00235a;color:#fff;overflow:auto;overscroll-behavior:contain;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,12,32,.78)}
+dialog[open]{animation:rise .35s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.dh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--brand)}
+.dh img{width:54px;height:54px;padding:7px;border-radius:50%;background:#fff;flex:none}
+.dh h2{margin:0;flex:1;font-size:clamp(18px,3.4vw,25px);font-weight:900;line-height:1.3;text-shadow:0 1px 8px rgba(0,24,58,.55)}
+.dh button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#001f5e;color:#fff;font-size:18px;cursor:pointer}
+.db{padding:20px clamp(16px,3vw,28px) 28px}
+.db h3{margin:26px 0 10px;font-size:19px;font-weight:900}
+.why{margin:0;font-size:18px;line-height:1.75;font-weight:600}
+.lists{display:grid;grid-template-columns:1.2fr 1fr;gap:0 28px}
+.lists ul{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.65}
+.lists li{position:relative;padding:7px 0;padding-inline-start:32px}
+.lists li::before{position:absolute;inset-inline-start:0;font-weight:900;content:"✓";color:#00ff86}
+.lists .no li::before{content:"✕";color:#ff8a8a}
+.vid{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#00183a;display:grid;place-items:center;text-align:center;color:#b9d6f2;font-weight:700}
+.vid video{width:100%;height:100%;display:block}
+.vid.empty{aspect-ratio:auto;padding:30px 16px;border:2px dashed rgba(50,194,255,.45)}
+.qz{background:rgba(0,24,58,.6);border-radius:18px;padding:18px}
+.qz p{margin:0 0 12px;line-height:1.65}.qz .q{font-size:18px;font-weight:800;outline:none}
+.qz .n{font-size:14px;color:#b9d6f2}
+.opt{display:block;width:100%;margin:0 0 10px;padding:13px 16px;text-align:start;font-family:inherit;font-weight:700;font-size:16px;line-height:1.5;color:#fff;
+  background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:14px;cursor:pointer}
+.opt:not(:disabled):hover{border-color:var(--cyan)}
+.opt.ok{border-color:#00ff86;background:rgba(0,255,134,.16)}.opt.bad{border-color:#ff8a8a;background:rgba(255,90,90,.18)}
+.go{padding:12px 26px;border:0;border-radius:14px;background:#00ff86;color:#00183a;font-family:inherit;font-weight:900;font-size:16px;line-height:1.4;cursor:pointer}
+dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:760px){.lists{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 
 /* ---- hero ---- */
 .hero{position:relative;background:var(--brand);overflow:hidden;min-height:660px}
@@ -130,16 +177,18 @@ body{
   .col .node.node:nth-child(n){--dx:0px}
   .hub{order:-1;justify-self:stretch;width:auto;height:auto;border-radius:22px;padding:22px;box-shadow:none}
   .hub::before,.hub::after{display:none}
+  .hub .cue{max-height:none;opacity:1;font-size:15px}
+  .hub:hover,.hub:has(:focus-visible){transform:scale(1.02)}
   .col.left .node .row,.col.left .pill{flex-direction:row}
   .node .row,.pill{align-items:flex-start}
   .pill{border-radius:20px;padding:14px 16px}
   .pill .tx .t{font-size:16px}
-  .pill .tx .d,.node:hover .tx .d,.node:focus-within .tx .d{max-height:none;opacity:1;margin-top:4px;font-size:13.5px;line-height:1.6}
-  .node:hover,.node:focus-within{transform:none}
+  .pill .tx .d,.node:hover .tx .d,.node:has(:focus-visible) .tx .d{max-height:none;opacity:1;margin-top:4px;font-size:13.5px;line-height:1.6}
+  .node:hover,.node:has(:focus-visible){transform:none}
   .hero{min-height:400px}.hero .scene{padding-bottom:20px}.hero .scene img{width:175px}
   .hero .hint{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important}.node{opacity:1;transform:translateX(var(--dx))}.node:hover,.node:focus-within{transform:translateX(var(--dx))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.node{opacity:1;transform:translateX(var(--dx))}.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx))}}
 </style>
 </head>
 <body>
@@ -156,7 +205,9 @@ body{
       <div class="stage">
         <div class="diagram">
           <div class="col left" id="colL"></div>
-          <div class="hub"><h1>قواعد الحفاظ<br>على <b>الحياة</b></h1></div>
+          <div class="hub"><a href="#video" aria-label="شاهد مقطع يشرح جميع القواعد العشر"></a>
+            <div class="in"><h1>قواعد الحفاظ<br>على <b>الحياة</b></h1>
+              <span class="cue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M9.5 7v10l8-5z" fill="#fff"/></svg>شاهد مقطع يشرح جميع القواعد العشر</span></div></div>
           <div class="col right" id="colR"></div>
         </div>
       </div>
@@ -166,7 +217,7 @@ body{
         <div class="cap">
           <div class="k">LIFE SAVING RULES</div>
           <h2>عشر قواعد تحمي حياتك</h2>
-          <p>التزامٌ يوميّ في كل موقع عمل<span class="hint"> — مرّر المؤشر على أي قاعدة لعرض تفاصيلها</span>.</p>
+          <p>اضغط على أي قاعدة لتفتح شرحها ومقطعها واختبارها.</p>
         </div>
         <div class="scene" aria-hidden="true">
           <img src="img/lsr/hero.png?v=2" alt="">
@@ -181,6 +232,9 @@ body{
   </div>
 </div>
 
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+
+<script src="lsr-data.js?v=1"></script>
 <script>
 /* Icons: img/lsr/rNN.png — OpenArt vector pictograms (navy + gold), background-cleaned. Titles + descriptions from the official Life Saving Rules document (rules 1–10). */
 const RULES=[
@@ -200,7 +254,7 @@ RULES.forEach((r,i)=>{
   const el=document.createElement('div');
   el.className='node'+(r.fill?' fill':'');
   el.style.setProperty('--i',i);
-  el.innerHTML=`<a class="hit" href="#" aria-label="${r.t}" onclick="return false"></a>
+  el.innerHTML=`<a class="hit" href="#r${i+1}" aria-label="${r.t}: الشرح والمقطع والاختبار"></a>
     <div class="row"><div class="badge">${r.n}</div>
       <div class="pill"><span class="ic"><img src="img/lsr/r${String(i+1).padStart(2,'0')}.png" alt="" loading="lazy"></span>
         <span class="tx"><span class="t">${r.t}</span><span class="d">${r.d}</span></span></div></div>`;
@@ -212,6 +266,50 @@ const gw=document.querySelector('.gridwrap'),g=document.querySelector('.grid');
 const phone=matchMedia("(max-width:760px)");
 function fit(){if(phone.matches){gw.style.height="";return}const s=Math.min(1,gw.clientWidth/1180);g.style.setProperty('--s',s);gw.style.height=(g.offsetHeight*s)+'px';}
 new ResizeObserver(fit).observe(gw);fit();
+
+/* The hash drives the dialog (#r1..#r10, #video), so the phone's Back button closes it. */
+const dlg=document.getElementById('dlg');
+const vid=(src,poster)=>src?`<div class="vid"><video src="${src}" ${poster?`poster="${poster}"`:''} controls playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture></video></div>`
+  :'<div class="vid empty">مقطع هذه القاعدة يُضاف قريبًا</div>';
+const head=(t,img)=>`<div class="dh">${img?`<img src="${img}" alt="">`:''}<h2 id="dt">${t}</h2><button type="button" data-close aria-label="إغلاق">✕</button></div>`;
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+function route(){
+  const h=location.hash,i=/^#r([1-9]|10)$/.test(h)?+h.slice(2)-1:-1;
+  if(i<0&&h!=='#video'){if(dlg.open)dlg.close();return}
+  if(i<0)dlg.innerHTML=head('شرح جميع القواعد العشر')+`<div class="db">${vid(LSR_VIDEO.src,LSR_VIDEO.poster)}</div>`;
+  else{const c=LSR[i],r=RULES[i];
+    dlg.innerHTML=head(r.n+' '+r.t,`img/lsr/r${String(i+1).padStart(2,'0')}.png`)+`<div class="db"><p class="why">${c.why}</p>
+      <div class="lists"><div><h3>افعل</h3><ul>${li(c.yes)}</ul></div><div class="no"><h3>لا تفعل</h3><ul>${li(c.no)}</ul></div></div>
+      <h3>المقطع</h3>${vid(c.video)}<h3>اختبر نفسك</h3><div class="qz"></div></div>`;
+    quiz(c.quiz)}
+  if(!dlg.open)dlg.showModal();
+  dlg.scrollTop=0;
+}
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
+dlg.addEventListener('contextmenu',e=>{if(e.target.closest('video'))e.preventDefault()});
+dlg.addEventListener('close',()=>{dlg.innerHTML='';if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
+addEventListener('hashchange',route);route();
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function quiz(bank){
+  const box=dlg.querySelector('.qz'),qs=shuffle(bank);let k=0,score=0;
+  const start=(t,b)=>{box.innerHTML=`<p class="q">${t}</p><button type="button" class="go">${b}</button>`};
+  start(`${qs.length} أسئلة قصيرة عن هذه القاعدة.`,'ابدأ الاختبار');box.lastChild.onclick=ask;
+  function ask(){
+    const [q,o,why]=qs[k];
+    box.innerHTML=`<p class="n">السؤال ${k+1} من ${qs.length}</p><p class="q" tabindex="-1">${q}</p>${shuffle(o).map(x=>`<button type="button" class="opt">${x}</button>`).join('')}<div role="status"></div>`;
+    box.querySelector('.q').focus({preventScroll:true});
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const ok=b.textContent===o[0];if(ok)score++;
+      box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===o[0])x.classList.add('ok')});
+      if(!ok)b.classList.add('bad');
+      box.lastChild.innerHTML=`<p><b>${ok?'✓ إجابة صحيحة.':'✕ إجابة خاطئة.'}</b> ${why}</p>`;
+      const n=document.createElement('button');n.type='button';n.className='go';n.textContent=k+1<qs.length?'السؤال التالي':'النتيجة';
+      n.onclick=()=>{if(++k<qs.length)ask();else{start(`نتيجتك ${score} من ${qs.length}. ${score===qs.length?'ممتاز، أتقنت القاعدة.':'راجع الشرح في الأعلى ثم أعد المحاولة.'}`,'أعد الاختبار');box.lastChild.onclick=()=>quiz(bank)}};
+      box.append(n);n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'});
+    });
+  }
+}
 </script>
 </body>
 </html>

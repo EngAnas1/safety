@@ -38,18 +38,19 @@ body{
 
 .brandbar{display:flex;align-items:center;gap:14px;padding:22px clamp(18px,3vw,34px) 10px}
 .brandbar .logo{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;
-  background:#fff;padding:3px;overflow:hidden;box-shadow:var(--shadow)}
-.brandbar .logo img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+  border:2px solid var(--cyan);box-shadow:0 0 18px -4px rgba(0,255,134,.45)}
+/* the file's own ring is cut off at the bottom: clip it out, the border above replaces it */
+.brandbar .logo img{width:100%;height:100%;object-fit:contain;clip-path:circle(46% at 50% 54%);transform:translateY(-4%)}
 .brandbar b{font-size:clamp(15px,2.2vw,20px);font-weight:900;color:#fff;line-height:1.15}
 .brandbar span{display:block;font-size:12px;color:rgba(230,245,255,.72);font-weight:600}
 
 .gridwrap{position:relative;overflow:hidden}
-.grid{display:grid;grid-template-columns:1.25fr .75fr;width:1180px;
+.grid{display:grid;grid-template-columns:1.5fr .5fr;width:1180px;
   position:absolute;top:0;left:50%;transform:translateX(-50%) scale(var(--s,1));transform-origin:top center}
 
 /* ---- diagram ---- */
 .stage{position:relative;padding:22px 20px}
-.diagram{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:6px;min-height:660px}
+.diagram{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:26px;min-height:660px}
 .col{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:8px 0;z-index:2}
 
 .hub{position:relative;align-self:center;justify-self:center;z-index:3;
@@ -68,18 +69,16 @@ body{
 .node{--dx:0px;transform:translateX(var(--dx)) scale(1);transform-origin:center;
   transition:transform .4s var(--ease);opacity:0;animation:pop .55s var(--ease) forwards;animation-delay:calc(var(--i)*.06s + .15s)}
 @keyframes pop{from{opacity:0;transform:translateX(var(--dx)) scale(.84)}to{opacity:1;transform:translateX(var(--dx)) scale(1)}}
-/* gentle arc: middle nodes nudge toward the hub */
-.col.right .node:nth-child(1){--dx:6px}.col.right .node:nth-child(2){--dx:24px}
-.col.right .node:nth-child(3){--dx:34px}.col.right .node:nth-child(4){--dx:24px}.col.right .node:nth-child(5){--dx:6px}
-.col.left  .node:nth-child(1){--dx:-6px}.col.left  .node:nth-child(2){--dx:-24px}
-.col.left  .node:nth-child(3){--dx:-34px}.col.left  .node:nth-child(4){--dx:-24px}.col.left  .node:nth-child(5){--dx:-6px}
+/* arc around the hub: top and bottom nodes lean in, the middle one stays clear of the circle */
+.col.right .node:is(:nth-child(1),:nth-child(5)){--dx:44px}.col.right .node:is(:nth-child(2),:nth-child(4)){--dx:12px}
+.col.left .node:is(:nth-child(1),:nth-child(5)){--dx:-44px}.col.left .node:is(:nth-child(2),:nth-child(4)){--dx:-12px}
 
 .node .row{display:flex;align-items:center;gap:10px}
 .col.left .node .row{flex-direction:row-reverse}
 .badge{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
   font-weight:900;font-size:16px;color:#fff;background:var(--brand);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.4);
   font-variant-numeric:tabular-nums;letter-spacing:.5px;border:2px solid #fff}
-.pill{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:999px;
+.pill{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:12px 16px;border-radius:30px;
   background:#fff;border:1px solid var(--bg-line);box-shadow:var(--shadow);min-height:60px}
 .col.left .pill{flex-direction:row-reverse}
 .pill .ic{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
@@ -96,10 +95,10 @@ body{
 .node.fill .badge{background:#fff;color:var(--blue)}
 
 .node{position:relative}
-.node:hover,.node:focus-within{transform:translateX(var(--dx)) scale(1.1);z-index:9}
+.node:hover,.node:focus-within{transform:translateX(var(--dx)) scale(1.05);z-index:9}
 .node:hover .pill,.node:focus-within .pill{box-shadow:var(--shadow-hi)}
-.node:hover .tx .d,.node:focus-within .tx .d{max-height:120px;opacity:1;margin-top:6px}
-.node a.hit{position:absolute;inset:0;border-radius:999px;outline:none;z-index:2}
+.node:hover .tx .d,.node:focus-within .tx .d{max-height:140px;opacity:1;margin-top:6px}
+.node a.hit{position:absolute;inset:0;border-radius:30px;outline:none;z-index:2}
 .node a.hit:focus-visible ~ .row .pill{outline:3px solid var(--cyan);outline-offset:3px}
 
 /* ---- hero ---- */
@@ -110,17 +109,34 @@ body{
 .hero .cut .g2{bottom:-10%;inset-inline-end:-12%;width:58%;height:58%;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent);clip-path:polygon(100% 0,100% 100%,0 100%)}
 .hero .cut .w{top:30%;inset-inline-start:-18%;width:78%;height:46%;background:#fff;clip-path:polygon(0 18%,100% 0,100% 82%,0 100%);opacity:.08}
 .hero .scene{position:absolute;inset:0;display:grid;place-items:end center;padding:0 24px 44px;z-index:1}
-.hero .scene img{width:min(80%,330px);height:auto;opacity:.96;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
+.hero .scene img{width:min(84%,250px);height:auto;opacity:.96;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
 .hero .cap{position:absolute;inset-inline:0;top:26px;text-align:center;color:#fff;z-index:2;padding:0 24px}
 .hero .cap .k{font-size:12px;letter-spacing:3px;color:#eafaf6;font-weight:800}
-.hero .cap h2{margin:.25em 0 0;font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.3}
+.hero .cap h2{margin:.25em 0 0;font-size:24px;font-weight:900;line-height:1.3}
 .hero .cap p{margin:.5em auto 0;max-width:34ch;font-size:13.5px;color:#eef9ff;font-weight:600;line-height:1.6}
 
 .foot{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;
   padding:14px clamp(18px,3vw,34px);color:rgba(230,245,255,.65);font-size:12px;font-weight:600;background:rgba(255,255,255,.03);border-top:1px solid rgba(255,255,255,.08)}
 .foot b{color:var(--spring)}
 
-/* All platforms keep the laptop hub-and-spoke layout, scaled proportionally to fit the screen (fit() in script). */
+/* Tablets and laptops scale the hub-and-spoke (fit() in script); phones get full-width cards. */
+@media (max-width:760px){
+  .grid{position:static;width:auto;transform:none;grid-template-columns:minmax(0,1fr)}
+  .stage{padding:16px 14px}
+  .diagram{grid-template-columns:minmax(0,1fr);gap:12px;min-height:0}
+  .col{display:contents}
+  .col .node.node:nth-child(n){--dx:0px}
+  .hub{order:-1;justify-self:stretch;width:auto;height:auto;border-radius:22px;padding:22px;box-shadow:none}
+  .hub::before,.hub::after{display:none}
+  .col.left .node .row,.col.left .pill{flex-direction:row}
+  .node .row,.pill{align-items:flex-start}
+  .pill{border-radius:20px;padding:14px 16px}
+  .pill .tx .t{font-size:16px}
+  .pill .tx .d,.node:hover .tx .d,.node:focus-within .tx .d{max-height:none;opacity:1;margin-top:4px;font-size:13.5px;line-height:1.6}
+  .node:hover,.node:focus-within{transform:none}
+  .hero{min-height:400px}.hero .scene{padding-bottom:20px}.hero .scene img{width:175px}
+  .hero .hint{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.node{opacity:1;transform:translateX(var(--dx))}.node:hover,.node:focus-within{transform:translateX(var(--dx))}}
 </style>
 </head>
@@ -148,10 +164,10 @@ body{
         <div class="cap">
           <div class="k">LIFE SAVING RULES</div>
           <h2>عشر قواعد تحمي حياتك</h2>
-          <p>التزامٌ يوميّ في كل موقع عمل — مرّر المؤشر على أي قاعدة لعرض تفاصيلها.</p>
+          <p>التزامٌ يوميّ في كل موقع عمل<span class="hint"> — مرّر المؤشر على أي قاعدة لعرض تفاصيلها</span>.</p>
         </div>
         <div class="scene" aria-hidden="true">
-          <img src="img/lsr/hero.png" alt="">
+          <img src="img/lsr/hero.png?v=2" alt="">
         </div>
       </div>
     </div></div>
@@ -189,9 +205,10 @@ RULES.forEach((r,i)=>{
   (r.side==='R'?colL:colR).appendChild(el);
 });
 
-/* Scale the fixed 1180px hub-and-spoke down to fit any screen (same layout on every platform). */
+/* Scale the fixed 1180px hub-and-spoke down to fit; phones (≤760px) use the stacked CSS instead. */
 const gw=document.querySelector('.gridwrap'),g=document.querySelector('.grid');
-function fit(){const s=Math.min(1,gw.clientWidth/1180);g.style.setProperty('--s',s);gw.style.height=(g.offsetHeight*s)+'px';}
+const phone=matchMedia("(max-width:760px)");
+function fit(){if(phone.matches){gw.style.height="";return}const s=Math.min(1,gw.clientWidth/1180);g.style.setProperty('--s',s);gw.style.height=(g.offsetHeight*s)+'px';}
 new ResizeObserver(fit).observe(gw);fit();
 </script>
 </body>

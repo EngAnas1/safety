@@ -43,8 +43,9 @@ body{
 .brandbar b{font-size:clamp(15px,2.2vw,20px);font-weight:900;color:#fff;line-height:1.15}
 .brandbar span{display:block;font-size:12px;color:rgba(230,245,255,.72);font-weight:600}
 
-.grid{display:grid;grid-template-columns:1.25fr .75fr}
-@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.gridwrap{position:relative;overflow:hidden}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;width:1180px;
+  position:absolute;top:0;left:50%;transform:translateX(-50%) scale(var(--s,1));transform-origin:top center}
 
 /* ---- diagram ---- */
 .stage{position:relative;padding:22px 20px}
@@ -68,10 +69,10 @@ body{
   transition:transform .4s var(--ease);opacity:0;animation:pop .55s var(--ease) forwards;animation-delay:calc(var(--i)*.06s + .15s)}
 @keyframes pop{from{opacity:0;transform:translateX(var(--dx)) scale(.84)}to{opacity:1;transform:translateX(var(--dx)) scale(1)}}
 /* gentle arc: middle nodes nudge toward the hub */
-.col.right .node:nth-child(1){--dx:-6px}.col.right .node:nth-child(2){--dx:-24px}
-.col.right .node:nth-child(3){--dx:-34px}.col.right .node:nth-child(4){--dx:-24px}.col.right .node:nth-child(5){--dx:-6px}
-.col.left  .node:nth-child(1){--dx:6px}.col.left  .node:nth-child(2){--dx:24px}
-.col.left  .node:nth-child(3){--dx:34px}.col.left  .node:nth-child(4){--dx:24px}.col.left  .node:nth-child(5){--dx:6px}
+.col.right .node:nth-child(1){--dx:6px}.col.right .node:nth-child(2){--dx:24px}
+.col.right .node:nth-child(3){--dx:34px}.col.right .node:nth-child(4){--dx:24px}.col.right .node:nth-child(5){--dx:6px}
+.col.left  .node:nth-child(1){--dx:-6px}.col.left  .node:nth-child(2){--dx:-24px}
+.col.left  .node:nth-child(3){--dx:-34px}.col.left  .node:nth-child(4){--dx:-24px}.col.left  .node:nth-child(5){--dx:-6px}
 
 .node .row{display:flex;align-items:center;gap:10px}
 .col.left .node .row{flex-direction:row-reverse}
@@ -109,7 +110,7 @@ body{
 .hero .cut .g2{bottom:-10%;inset-inline-end:-12%;width:58%;height:58%;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent);clip-path:polygon(100% 0,100% 100%,0 100%)}
 .hero .cut .w{top:30%;inset-inline-start:-18%;width:78%;height:46%;background:#fff;clip-path:polygon(0 18%,100% 0,100% 82%,0 100%);opacity:.08}
 .hero .scene{position:absolute;inset:0;display:grid;place-items:end center;padding:0 24px 44px;z-index:1}
-.hero .scene svg{width:min(76%,320px);height:auto;opacity:.95;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
+.hero .scene img{width:min(80%,330px);height:auto;opacity:.96;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
 .hero .cap{position:absolute;inset-inline:0;top:26px;text-align:center;color:#fff;z-index:2;padding:0 24px}
 .hero .cap .k{font-size:12px;letter-spacing:3px;color:#eafaf6;font-weight:800}
 .hero .cap h2{margin:.25em 0 0;font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.3}
@@ -119,25 +120,7 @@ body{
   padding:14px clamp(18px,3vw,34px);color:rgba(230,245,255,.65);font-size:12px;font-weight:600;background:rgba(255,255,255,.03);border-top:1px solid rgba(255,255,255,.08)}
 .foot b{color:var(--spring)}
 
-/* ---- mobile ---- */
-@media (max-width:980px){
-  .stage{padding:16px 14px 6px}
-  .diagram{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
-  .col{display:contents}
-  .node{--dx:0px!important}
-  .hub{order:-1;grid-column:1/-1;justify-self:stretch;width:auto;height:auto;border-radius:22px;padding:22px;margin-bottom:2px}
-  .hub::before,.hub::after{display:none}
-  .hub h1{font-size:22px;padding:0}
-  .node .row,.col.left .node .row,.col.left .pill,.pill{flex-direction:row!important}
-  .pill{min-height:0;align-items:flex-start;border-radius:20px;padding:13px 15px 15px}
-  .node .row{align-items:flex-start}
-  .badge{margin-top:2px}
-  .col.left .pill .tx{text-align:start}
-  .pill .tx .d{max-height:none;opacity:1;margin-top:4px}
-  .node:hover,.node:focus-within{transform:scale(1.02)}
-  .hero{min-height:220px}.hero .scene svg{width:190px}
-}
-@media (max-width:560px){.diagram{grid-template-columns:1fr}}
+/* All platforms keep the laptop hub-and-spoke layout, scaled proportionally to fit the screen (fit() in script). */
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.node{opacity:1;transform:translateX(var(--dx))}.node:hover,.node:focus-within{transform:translateX(var(--dx))}}
 </style>
 </head>
@@ -151,7 +134,7 @@ body{
       <div><b>منصة التوعية بالسلامة</b><span>قواعد الحفاظ على الحياة · إعداد م. أنس الزهراني</span></div>
     </div>
 
-    <div class="grid">
+    <div class="gridwrap"><div class="grid">
       <div class="stage">
         <div class="diagram">
           <div class="col left" id="colL"></div>
@@ -168,21 +151,10 @@ body{
           <p>التزامٌ يوميّ في كل موقع عمل — مرّر المؤشر على أي قاعدة لعرض تفاصيلها.</p>
         </div>
         <div class="scene" aria-hidden="true">
-          <svg viewBox="0 0 320 240" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M160 18 L120 210 M160 18 L200 210" opacity=".85"/>
-            <path d="M132 70 L188 70 M126 100 L194 100 M120 135 L200 135 M114 175 L206 175" opacity=".8"/>
-            <path d="M132 70 L188 100 M188 70 L132 100 M126 100 L194 135 M194 100 L126 135 M120 135 L200 175 M200 135 L120 175" opacity=".5"/>
-            <path d="M120 40 L160 18 L200 40" opacity=".85"/>
-            <path d="M70 210 L250 210" stroke-width="4" opacity=".9"/>
-            <g transform="translate(250,150)" stroke-width="3">
-              <circle cx="0" cy="0" r="16" fill="rgba(255,255,255,.14)"/>
-              <path d="M-16 -2 a16 10 0 0 1 32 0" fill="rgba(255,255,255,.85)" stroke="none"/>
-              <path d="M-20 56 v-28 a20 22 0 0 1 40 0 v28" fill="rgba(255,255,255,.14)"/>
-            </g>
-          </svg>
+          <img src="img/lsr/hero.png" alt="">
         </div>
       </div>
-    </div>
+    </div></div>
 
     <div class="foot">
       <span>المصدر: ضابط «قواعد الحفاظ على الحياة» — الإصدار ١٫٠.</span>
@@ -216,6 +188,11 @@ RULES.forEach((r,i)=>{
         <span class="tx"><span class="t">${r.t}</span><span class="d">${r.d}</span></span></div></div>`;
   (r.side==='R'?colL:colR).appendChild(el);
 });
+
+/* Scale the fixed 1180px hub-and-spoke down to fit any screen (same layout on every platform). */
+const gw=document.querySelector('.gridwrap'),g=document.querySelector('.grid');
+function fit(){const s=Math.min(1,gw.clientWidth/1180);g.style.setProperty('--s',s);gw.style.height=(g.offsetHeight*s)+'px';}
+new ResizeObserver(fit).observe(gw);fit();
 </script>
 </body>
 </html>

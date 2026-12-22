@@ -80,8 +80,8 @@ body{
 .pill{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:999px;
   background:#fff;border:1px solid var(--bg-line);box-shadow:var(--shadow);min-height:60px}
 .col.left .pill{flex-direction:row-reverse}
-.pill .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--blue)}
-.pill .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pill .ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.pill .ic img{width:100%;height:100%;object-fit:contain;display:block}
 .pill .tx{flex:1;min-width:0}
 .pill .tx .t{display:block;font-weight:800;font-size:14.5px;line-height:1.25;color:var(--navy)}
 .col.left .pill .tx{text-align:start}
@@ -89,7 +89,6 @@ body{
   max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .3s,margin .45s var(--ease);margin-top:0}
 
 .node.fill .pill{background:var(--brand);border-color:transparent}
-.node.fill .pill .ic{background:rgba(255,255,255,.28);color:#fff}
 .node.fill .pill .tx .t{color:#fff}.node.fill .pill .tx .d{color:#eafaf6}
 .node.fill .badge{background:#fff;color:var(--blue)}
 
@@ -189,20 +188,7 @@ body{
 </div>
 
 <script>
-/* Icons redrawn to match the official SEC Life Saving Rules pictograms, cleaner. */
-const ic={
-  iso:'<rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><path d="M12.6 12.5 10.8 15.2h2.3l-1.5 2.5"/>',
-  ptw:'<rect x="5.5" y="4" width="13" height="17" rx="2.3"/><path d="M9 4V2.7h6V4"/><path d="m8.8 12.6 2.1 2.1 4.3-4.5"/>',
-  ppe:'<path d="M7.6 21v-4.4l-1.3.4a1.5 1.5 0 0 1-.9-2.9l2.2-.8V6.4a1.3 1.3 0 0 1 2.6 0v3.1m0 0V5a1.3 1.3 0 0 1 2.6 0v4.5m0 0V5.7a1.3 1.3 0 0 1 2.6 0v9a6.3 6.3 0 0 1-6.3 6.3Z"/>',
-  height:'<circle cx="12" cy="4.3" r="2.1"/><path d="M8.6 8.2h6.8M12 6.4V14M9.2 8.2 12 13l2.8-4.8M9.4 20 12 14l2.6 6"/>',
-  bypass:'<path d="M12 4.2 2.8 20h18.4L12 4.2Z"/><path d="M12 10.3v4M12 17.2h.01"/>',
-  hot:'<path d="M12 3c1.6 3-1.8 4.4-1.8 7.4a3.2 3.2 0 0 0 1.8 3 3 3 0 0 0 2.4-4.9C16.9 10 18 12.1 18 14.4A6 6 0 1 1 7 11c1-2 3-2.6 3-5 .6.9 1.3 1.4 2 .9Z"/>',
-  confined:'<path d="M4 12a8 5 0 0 0 16 0"/><circle cx="12" cy="5.2" r="1.8"/><path d="M12 7v6M9.5 9.5 12 8l2.5 1.5M12 13l-1.6 3M12 13l1.6 3"/>',
-  line:'<circle cx="8.6" cy="5.5" r="1.9"/><path d="M8.6 7.4v5.1L6.8 17M8.6 10l2.3 1.5M8.6 12.3 10.5 17"/><path d="M21 8.4 13 11.3M15.3 7.3l-1.9 3.4 3.6 1.1"/>',
-  lift:'<path d="M3 20h9M4.6 20v-3h5.4v3M5.5 17 4 11h7.6M11 11l8.4-3.2M19.6 7.8 21.5 9M15.6 9.2 17 13M17 13h-1.5a1.4 1.4 0 0 0 0 2.8H17"/>',
-  drive:'<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.3"/><path d="M12 3.6v6.1M5.5 16.4l5-3.1M18.5 16.4l-5-3.1"/>'
-};
-/* Titles + descriptions from the official Life Saving Rules document (rules 1–10). */
+/* Titles + descriptions from the official Life Saving Rules document (rules 1–10). Icons are the official SEC pictograms in lab/img/lsr/. */
 const RULES=[
   {n:'٠١',t:'عزل الطاقة',d:'تحقّق من العزل وتأكد من خلو المعدة من الطاقة قبل بدء العمل: اعزل، فرّغ الطاقة المخزّنة، اقفل وميّز، ثم اختبر.',k:'iso',side:'R'},
   {n:'٠٢',t:'تصريح العمل',d:'اعمل بتصريح ساري عند الحاجة — يحدّد نطاق العمل والمخاطر والضوابط ومصادر الطاقة اللازم عزلها.',k:'ptw',side:'R',fill:1},
@@ -222,7 +208,7 @@ RULES.forEach((r,i)=>{
   el.style.setProperty('--i',i);
   el.innerHTML=`<a class="hit" href="#" aria-label="${r.t}" onclick="return false"></a>
     <div class="row"><div class="badge">${r.n}</div>
-      <div class="pill"><span class="ic"><svg viewBox="0 0 24 24">${ic[r.k]}</svg></span>
+      <div class="pill"><span class="ic"><img src="img/lsr/r${i+1}.png" alt="" loading="lazy"></span>
         <span class="tx"><span class="t">${r.t}</span><span class="d">${r.d}</span></span></div></div>`;
   (r.side==='R'?colL:colR).appendChild(el);
 });

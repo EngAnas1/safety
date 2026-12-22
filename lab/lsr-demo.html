@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>قواعد الحفاظ على الحياة — تجريبي</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#001b47">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -20,16 +21,17 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box}
-html,body{margin:0}
+/* solid colour: iOS Safari tints its top and bottom bars from it, a gradient alone leaves them white */
+html,body{margin:0;background-color:#001b47}
 body{
   font-family:"Tajawal",system-ui,sans-serif;color:var(--ink);
   background:
     radial-gradient(1100px 680px at 82% -12%,rgba(0,255,134,.15) 0%,transparent 58%),
     radial-gradient(900px 600px at 6% 110%,rgba(0,128,255,.20) 0%,transparent 55%),
-    linear-gradient(135deg,#00183a 0%,#001f5e 100%);
+    linear-gradient(135deg,#00183a 0%,#001f5e 100%) #001b47;
   min-height:100vh;-webkit-text-size-adjust:100%;
 }
-.trial{position:fixed;inset-inline-start:0;top:0;z-index:50;background:var(--brand);color:#06263a;
+.trial{position:absolute;inset-inline-start:0;top:0;z-index:50;background:var(--brand);color:#06263a;
   font-weight:800;font-size:12px;padding:5px 12px;border-end-end-radius:12px;box-shadow:var(--shadow)}
 
 .wrap{max-width:1320px;margin:0 auto;padding:clamp(16px,3vw,34px)}

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قواعد الحفاظ على الحياة — تجريبي</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0a78f0; --azure:#0b84f5; --cyan:#0cc0d8; --green:#15d98c; --spring:#19e08a;
+  --brand:linear-gradient(135deg,#0a78f0 0%,#0cc0d8 55%,#15d98c 100%);
+  --navy:#0e2a4d; --ink:#133153; --mut:#5c7390;
+  --bg-line:#d3e2ef; --chip:#eaf3fb; --white:#fff;
+  --shadow:0 16px 36px -18px rgba(13,52,96,.40);
+  --shadow-hi:0 24px 54px -20px rgba(11,120,160,.55);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Tajawal",system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(1100px 680px at 82% -12%,#ebf7f3 0%,transparent 58%),
+    radial-gradient(900px 600px at 6% 110%,#e6f1fe 0%,transparent 55%),
+    linear-gradient(135deg,#eff5fc 0%,#e8f4f1 100%);
+  min-height:100vh;-webkit-text-size-adjust:100%;
+}
+.trial{position:fixed;inset-inline-start:0;top:0;z-index:50;background:var(--brand);color:#06263a;
+  font-weight:800;font-size:12px;padding:5px 12px;border-end-end-radius:12px;box-shadow:var(--shadow)}
+
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(16px,3vw,34px)}
+.panel{position:relative;background:linear-gradient(135deg,#fbfdff 0%,#f1f7fb 100%);
+  border:1px solid var(--bg-line);border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+
+.brandbar{display:flex;align-items:center;gap:14px;padding:22px clamp(18px,3vw,34px) 10px}
+.brandbar .logo{width:52px;height:52px;border-radius:14px;flex:none;display:grid;place-items:center;
+  background:var(--brand);box-shadow:var(--shadow)}
+.brandbar .logo svg{width:34px;height:20px}
+.brandbar b{font-size:clamp(15px,2.2vw,20px);font-weight:900;color:var(--navy);line-height:1.15}
+.brandbar b .en{font-weight:800;color:var(--blue)}
+.brandbar span{display:block;font-size:12px;color:var(--mut);font-weight:600}
+
+.grid{display:grid;grid-template-columns:1.25fr .75fr}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+/* ---- diagram ---- */
+.stage{position:relative;padding:22px 20px}
+.diagram{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:6px;min-height:660px}
+.col{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:8px 0;z-index:2}
+
+.hub{position:relative;align-self:center;justify-self:center;z-index:3;
+  width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 50% 36%,#fff,#eef5fb);
+  border:1px solid #fff;box-shadow:0 30px 60px -22px rgba(13,52,96,.55),inset 0 0 0 10px rgba(255,255,255,.7);
+  display:grid;place-items:center;text-align:center}
+.hub::before{content:"";position:absolute;inset:-16px;border-radius:50%;border:2px dashed #bfe0e6;animation:spin 42s linear infinite}
+.hub::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:var(--brand);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);opacity:.85;animation:breathe 4.5s var(--ease) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.045);opacity:.4}}
+.hub h1{margin:0;font-size:23px;font-weight:900;line-height:1.3;color:var(--navy);padding:0 20px}
+.hub h1 b{background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.node{--dx:0px;transform:translateX(var(--dx)) scale(1);transform-origin:center;
+  transition:transform .4s var(--ease);opacity:0;animation:pop .55s var(--ease) forwards;animation-delay:calc(var(--i)*.06s + .15s)}
+@keyframes pop{from{opacity:0;transform:translateX(var(--dx)) scale(.84)}to{opacity:1;transform:translateX(var(--dx)) scale(1)}}
+/* gentle arc: middle nodes nudge toward the hub */
+.col.right .node:nth-child(1){--dx:-6px}.col.right .node:nth-child(2){--dx:-24px}
+.col.right .node:nth-child(3){--dx:-34px}.col.right .node:nth-child(4){--dx:-24px}.col.right .node:nth-child(5){--dx:-6px}
+.col.left  .node:nth-child(1){--dx:6px}.col.left  .node:nth-child(2){--dx:24px}
+.col.left  .node:nth-child(3){--dx:34px}.col.left  .node:nth-child(4){--dx:24px}.col.left  .node:nth-child(5){--dx:6px}
+
+.node .row{display:flex;align-items:center;gap:10px}
+.col.left .node .row{flex-direction:row-reverse}
+.badge{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:14px;color:#fff;background:var(--brand);box-shadow:var(--shadow);
+  font-variant-numeric:tabular-nums;border:2px solid #fff}
+.pill{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:999px;
+  background:#fff;border:1px solid var(--bg-line);box-shadow:var(--shadow);min-height:60px}
+.col.left .pill{flex-direction:row-reverse}
+.pill .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--blue)}
+.pill .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pill .tx{flex:1;min-width:0}
+.pill .tx .t{display:block;font-weight:800;font-size:14.5px;line-height:1.25;color:var(--navy)}
+.col.left .pill .tx{text-align:start}
+.pill .tx .d{display:block;font-size:11.5px;color:var(--mut);line-height:1.4;font-weight:500;
+  max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .3s,margin .45s var(--ease);margin-top:0}
+
+.node.fill .pill{background:var(--brand);border-color:transparent}
+.node.fill .pill .ic{background:rgba(255,255,255,.28);color:#fff}
+.node.fill .pill .tx .t{color:#fff}.node.fill .pill .tx .d{color:#eafaf6}
+.node.fill .badge{background:#fff;color:var(--blue)}
+
+.node{position:relative}
+.node:hover,.node:focus-within{transform:translateX(var(--dx)) scale(1.1);z-index:9}
+.node:hover .pill,.node:focus-within .pill{box-shadow:var(--shadow-hi)}
+.node:hover .tx .d,.node:focus-within .tx .d{max-height:72px;opacity:1;margin-top:5px}
+.node a.hit{position:absolute;inset:0;border-radius:999px;outline:none;z-index:2}
+.node a.hit:focus-visible ~ .row .pill{outline:3px solid var(--cyan);outline-offset:3px}
+
+/* ---- hero ---- */
+.hero{position:relative;background:var(--brand);overflow:hidden;min-height:660px}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,38,58,.04),rgba(6,38,58,.34))}
+.hero .cut i{position:absolute;display:block}
+.hero .cut .g1{top:-8%;inset-inline-start:-14%;width:60%;height:50%;background:rgba(255,255,255,.16);clip-path:polygon(0 0,100% 0,0 100%)}
+.hero .cut .g2{bottom:-10%;inset-inline-end:-12%;width:58%;height:58%;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.hero .cut .w{top:30%;inset-inline-start:-18%;width:78%;height:46%;background:#fff;clip-path:polygon(0 18%,100% 0,100% 82%,0 100%);opacity:.08}
+.hero .scene{position:absolute;inset:0;display:grid;place-items:end center;padding:0 24px 44px;z-index:1}
+.hero .scene svg{width:min(76%,320px);height:auto;opacity:.95;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
+.hero .cap{position:absolute;inset-inline:0;top:26px;text-align:center;color:#fff;z-index:2;padding:0 24px}
+.hero .cap .k{font-size:12px;letter-spacing:3px;color:#eafaf6;font-weight:800}
+.hero .cap h2{margin:.25em 0 0;font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.3}
+.hero .cap p{margin:.5em auto 0;max-width:34ch;font-size:13.5px;color:#eef9ff;font-weight:600;line-height:1.6}
+
+.foot{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;
+  padding:14px clamp(18px,3vw,34px);color:var(--mut);font-size:12px;font-weight:600;background:#f1f7fb;border-top:1px solid var(--bg-line)}
+.foot b{color:var(--blue)}
+
+/* ---- mobile ---- */
+@media (max-width:980px){
+  .stage{padding:16px 14px 6px}
+  .diagram{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+  .col{display:contents}
+  .node{--dx:0px!important}
+  .hub{order:-1;grid-column:1/-1;justify-self:stretch;width:auto;height:auto;border-radius:22px;padding:22px;margin-bottom:2px}
+  .hub::before,.hub::after{display:none}
+  .hub h1{font-size:22px;padding:0}
+  .node .row,.col.left .node .row,.col.left .pill,.pill{flex-direction:row!important}
+  .pill{min-height:0;align-items:flex-start}
+  .col.left .pill .tx{text-align:start}
+  .pill .tx .d{max-height:none;opacity:1;margin-top:4px}
+  .node:hover,.node:focus-within{transform:scale(1.02)}
+  .hero{min-height:220px}.hero .scene svg{width:190px}
+}
+@media (max-width:560px){.diagram{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.node{opacity:1;transform:translateX(var(--dx))}.node:hover,.node:focus-within{transform:translateX(var(--dx))}}
+</style>
+</head>
+<body>
+<div class="trial">نموذج تجريبي — غير منشور رسميًا</div>
+
+<div class="wrap">
+  <div class="panel">
+    <div class="brandbar">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 60 34"><path d="M4 22c8 0 10-12 20-12s12 12 20 12 12-10 12-10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>
+      <div><b>السعودية للطاقة <span class="en">· saudi energy</span></b><span>قطاع السلامة ومنع الخسائر</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="stage">
+        <div class="diagram">
+          <div class="col left" id="colL"></div>
+          <div class="hub"><h1>قواعد الحفاظ<br>على <b>الحياة</b></h1></div>
+          <div class="col right" id="colR"></div>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="cut"><i class="g1"></i><i class="w"></i><i class="g2"></i></div>
+        <div class="cap">
+          <div class="k">LIFE SAVING RULES</div>
+          <h2>عشر قواعد تحمي حياتك</h2>
+          <p>التزامٌ يوميّ في كل موقع عمل — مرّر المؤشر على أي قاعدة لعرض تفاصيلها.</p>
+        </div>
+        <div class="scene" aria-hidden="true">
+          <svg viewBox="0 0 320 240" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M160 18 L120 210 M160 18 L200 210" opacity=".85"/>
+            <path d="M132 70 L188 70 M126 100 L194 100 M120 135 L200 135 M114 175 L206 175" opacity=".8"/>
+            <path d="M132 70 L188 100 M188 70 L132 100 M126 100 L194 135 M194 100 L126 135 M120 135 L200 175 M200 135 L120 175" opacity=".5"/>
+            <path d="M120 40 L160 18 L200 40" opacity=".85"/>
+            <path d="M70 210 L250 210" stroke-width="4" opacity=".9"/>
+            <g transform="translate(250,150)" stroke-width="3">
+              <circle cx="0" cy="0" r="16" fill="rgba(255,255,255,.14)"/>
+              <path d="M-16 -2 a16 10 0 0 1 32 0" fill="rgba(255,255,255,.85)" stroke="none"/>
+              <path d="M-20 56 v-28 a20 22 0 0 1 40 0 v28" fill="rgba(255,255,255,.14)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>المصدر: ضابط «قواعد الحفاظ على الحياة» — الإصدار ١٫٠.</span>
+      <span>إعداد وتصميم · <b>م. أنس الزهراني</b></span>
+    </div>
+  </div>
+</div>
+
+<script>
+const ic={
+  iso:'<path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M12 15v2"/>',
+  ptw:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.6h6V4"/><path d="m8.5 12 2 2 4-4.2M8.5 17.4h5"/>',
+  ppe:'<path d="M12 3c3 0 5 2 5 5v2l2 1v3l-3 1-1 5H9l-1-5-3-1v-3l2-1V8c0-3 2-5 5-5Z"/>',
+  height:'<circle cx="12" cy="5" r="2.1"/><path d="M12 7.5v6M8 20l4-6.5L16 20M6 10h12"/>',
+  bypass:'<path d="M12 3 4 6v5c0 5 3.3 8 8 10 4.7-2 8-5 8-10V6z"/><path d="m9 9 6 6M15 9l-6 6"/>',
+  hot:'<path d="M12 3c1.5 3-1.8 4.3-1.8 7.2A3.2 3.2 0 0 0 12 13.3a3 3 0 0 0 2.4-4.8C16.8 10 18 12 18 14.3A6 6 0 1 1 7 11c1-2 3-2.5 3-5 .6.8 1.3 1.3 2 .8Z"/>',
+  confined:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M12 8v8M9 12h6"/>',
+  line:'<circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2.2"/>',
+  lift:'<path d="M4 20V5h2l12 3M6 5v15M4 20h10M14 8v4M14 12h5M19 12v3a2 2 0 0 1-2 2M18 8l2 0"/>',
+  drive:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.5v6M5.4 16.5l5-3.2M18.6 16.5l-5-3.2"/>'
+};
+/* Titles + descriptions from the official Life Saving Rules document (rules 1–10). */
+const RULES=[
+  {n:'٠١',t:'عزل الطاقة',d:'تحقّق من العزل وتأكد من خلو المعدة من الطاقة قبل بدء العمل: اعزل، فرّغ الطاقة المخزّنة، اقفل وميّز، ثم اختبر.',k:'iso',side:'R'},
+  {n:'٠٢',t:'تصريح العمل',d:'اعمل بتصريح ساري عند الحاجة — يحدّد نطاق العمل والمخاطر والضوابط ومصادر الطاقة اللازم عزلها.',k:'ptw',side:'R',fill:1},
+  {n:'٠٣',t:'معدات الوقاية الشخصية',d:'استخدم معدات الوقاية المناسبة للمهمة، وافحصها قبل الاستخدام، والبسها بالطريقة الصحيحة.',k:'ppe',side:'R'},
+  {n:'٠٤',t:'العمل على المرتفعات',d:'احمِ نفسك من السقوط على ارتفاع ١٫٨م فأكثر: نظام منع سقوط مثبّت، وربط ١٠٠٪، وخطة إنقاذ.',k:'height',side:'R',fill:1},
+  {n:'٠٥',t:'تجاوز وسائل تحكّم السلامة',d:'لا تتجاوز أو تعطّل أي وسيلة تحكّم للسلامة إلا بتصريح واعتماد من صاحب الصلاحية.',k:'bypass',side:'R'},
+  {n:'٠٦',t:'العمل الساخن',d:'تحكّم في المواد القابلة للاشتعال ومصادر الإشعال: تصريح ساري، إبعاد المواد، واختبار الأجواء بأجهزة معايَرة.',k:'hot',side:'L'},
+  {n:'٠٧',t:'العمل في الأماكن المحصورة',d:'احصل على تصريح قبل الدخول: اعزل الطاقة، اختبر الأجواء، ووفّر مراقبًا عند المدخل وخطة إنقاذ.',k:'confined',side:'L',fill:1},
+  {n:'٠٨',t:'العمل في منطقة الخطر',d:'ابقَ متيقظًا بعيدًا عن المخاطر: تجنّب خط النار، والأجسام المتحركة أو المتساقطة، ومناطق الانحشار.',k:'line',side:'L'},
+  {n:'٠٩',t:'عمليات الرفع',d:'خطّط لعملية الرفع واضبط المنطقة: مُعِدّ معتمد، معدات مفحوصة، ومنطقة عزل تمنع المرور تحت الحمل.',k:'lift',side:'L',fill:1},
+  {n:'١٠',t:'قيادة المركبات أو المعدات',d:'اتبع قواعد القيادة الآمنة: ربط الحزام، رخصة سارية، عدم القيادة عند الإرهاق، وعدم استخدام الجوال.',k:'drive',side:'L'}
+];
+const colR=document.getElementById('colR'),colL=document.getElementById('colL');
+RULES.forEach((r,i)=>{
+  const el=document.createElement('div');
+  el.className='node'+(r.fill?' fill':'');
+  el.style.setProperty('--i',i);
+  el.innerHTML=`<a class="hit" href="#" aria-label="${r.t}" onclick="return false"></a>
+    <div class="row"><div class="badge">${r.n}</div>
+      <div class="pill"><span class="ic"><svg viewBox="0 0 24 24">${ic[r.k]}</svg></span>
+        <span class="tx"><span class="t">${r.t}</span><span class="d">${r.d}</span></span></div></div>`;
+  (r.side==='R'?colL:colR).appendChild(el);
+});
+</script>
+</body>
+</html>

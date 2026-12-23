@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#001b47">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   /* SE Saudi Energy official palette */
@@ -21,10 +21,11 @@
   --ease:cubic-bezier(.22,1,.36,1); --spring-ease:cubic-bezier(.34,1.5,.64,1);
 }
 *{box-sizing:border-box}
+h1,h2,h3,.t,.badge,.brandbar b,.go,.score{font-family:"Alexandria","IBM Plex Sans Arabic",sans-serif}
 /* solid colour: iOS Safari tints its top and bottom bars from it, a gradient alone leaves them white */
 html,body{margin:0;background-color:#001b47}
 body{
-  font-family:"Tajawal",system-ui,sans-serif;color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);
   background:
     radial-gradient(1100px 680px at 82% -12%,rgba(0,255,134,.15) 0%,transparent 58%),
     radial-gradient(900px 600px at 6% 110%,rgba(0,128,255,.20) 0%,transparent 55%),
@@ -65,7 +66,7 @@ body{
   mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);opacity:.85;animation:breathe 4.5s var(--ease) infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.045);opacity:.4}}
-.hub h1{margin:0;font-size:23px;font-weight:900;line-height:1.3;color:var(--navy);padding:0 20px}
+.hub h1{margin:0;font-size:21px;font-weight:800;line-height:1.45;color:var(--navy);padding:0 20px}
 .hub h1 b{background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 .node{--dx:0px;transform:translateX(var(--dx)) scale(1);transform-origin:center;
@@ -91,9 +92,9 @@ body{
 .pill .ic{flex:none;width:60px;height:60px;transition:transform .6s var(--spring-ease)}
 .pill .ic img{width:100%;height:100%;object-fit:contain;display:block}
 .pill .tx{flex:1;min-width:0}
-.pill .tx .t{display:block;font-weight:800;font-size:15px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
+.pill .tx .t{display:block;font-weight:700;font-size:14.5px;line-height:1.45;color:var(--navy);letter-spacing:-.1px}
 .col.left .pill .tx{text-align:start}
-.pill .tx .d{display:grid;grid-template-rows:0fr;font-size:12px;color:var(--mut);line-height:1.5;font-weight:500;
+.pill .tx .d{display:grid;grid-template-rows:0fr;font-size:13px;color:#43536f;line-height:1.6;font-weight:500;
   opacity:0;transition:grid-template-rows .55s var(--ease),opacity .25s ease}
 .pill .tx .d>span{min-height:0;overflow:hidden;transform:translateY(8px);transition:transform .6s var(--ease)}
 .pill .tx .d>span::before{content:"";display:block;height:6px}
@@ -126,7 +127,7 @@ body{
   font-size:13px;font-weight:800;line-height:1.35;transition:max-height .4s var(--ease),opacity .3s}
 .hub .cue svg{width:26px;height:26px}
 .hub:hover .cue,.hub:has(:focus-visible) .cue{max-height:80px;opacity:1}
-.hub:hover h1,.hub:has(:focus-visible) h1{font-size:19px}
+.hub:hover h1,.hub:has(:focus-visible) h1{font-size:18px}
 .hub a{position:absolute;inset:0;border-radius:inherit;z-index:2;outline:none}
 .hub a:focus-visible{outline:3px solid var(--cyan);outline-offset:5px}
 .hub .in{display:grid;gap:4px}
@@ -142,26 +143,96 @@ dialog[open]{animation:rise .35s var(--ease)}
 .dh img{width:60px;height:60px;flex:none}
 .dh h2{margin:0;flex:1;font-size:clamp(18px,3.4vw,25px);font-weight:900;line-height:1.3;text-shadow:0 1px 8px rgba(0,24,58,.55)}
 .dh button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#001f5e;color:#fff;font-size:18px;cursor:pointer}
-.db{padding:20px clamp(16px,3vw,28px) 28px}
-.db h3{margin:26px 0 10px;font-size:19px;font-weight:900}
-.why{margin:0;font-size:18px;line-height:1.75;font-weight:600}
-.lists{display:grid;grid-template-columns:1.2fr 1fr;gap:0 28px}
-.lists ul{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.65}
-.lists li{position:relative;padding:7px 0;padding-inline-start:32px}
-.lists li::before{position:absolute;inset-inline-start:0;font-weight:900;content:"✓";color:#00ff86}
-.lists .no li::before{content:"✕";color:#ff8a8a}
-.vid{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#00183a;display:grid;place-items:center;text-align:center;color:#b9d6f2;font-weight:700}
+.db{padding:22px clamp(16px,3vw,30px) 30px}
+.vid{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#00183a;display:grid;place-items:center;text-align:center;color:#cfe4f8;font-weight:600}
 .vid video{width:100%;height:100%;display:block}
 .vid.empty{aspect-ratio:auto;padding:30px 16px;border:2px dashed rgba(50,194,255,.45)}
-.qz{background:rgba(0,24,58,.6);border-radius:18px;padding:18px}
-.qz p{margin:0 0 12px;line-height:1.65}.qz .q{font-size:18px;font-weight:800;outline:none}
-.qz .n{font-size:14px;color:#b9d6f2}
-.opt{display:block;width:100%;margin:0 0 10px;padding:13px 16px;text-align:start;font-family:inherit;font-weight:700;font-size:16px;line-height:1.5;color:#fff;
-  background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:14px;cursor:pointer}
-.opt:not(:disabled):hover{border-color:var(--cyan)}
+
+/* rule text: shared by the dialog and the long section under the diagram */
+.txt{font-size:17px;line-height:1.95;color:#f2f8ff}
+.txt p{margin:0 0 12px;max-width:68ch}.txt p:first-child{font-size:19px;font-weight:600;line-height:1.85}
+.txt h3,.db h3{margin:28px 0 8px;font-size:18px;font-weight:700;color:#fff}
+.txt ul{list-style:none;margin:0;padding:0}
+.txt li{position:relative;padding:7px 0;padding-inline-start:32px;line-height:1.75}
+.txt li::before{position:absolute;inset-inline-start:2px;font-weight:700}
+.yes li::before{content:"✓";color:#00ff86}.no li::before{content:"✕";color:#ff9a9a}.ask li::before{content:"؟";color:#ffd15c}
+.lists{display:grid;grid-template-columns:1.1fr 1fr;gap:0 36px}
+.ref{font:500 13px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#7fd6ff;background:none;border:0;padding:4px 6px;margin-inline-start:4px;cursor:pointer;
+  text-decoration:underline;text-decoration-color:rgba(127,214,255,.4);text-underline-offset:4px;white-space:nowrap}
+.ref:hover{color:#fff;text-decoration-color:currentColor}
+
+.qz{background:rgba(0,24,58,.6);border-radius:18px;padding:20px;scroll-margin:90px 0 20px}
+.qz p{margin:0 0 12px;line-height:1.75;font-size:16px}.qz .q{font-size:19px;font-weight:600;outline:none}
+.qz .n{font-size:14px;color:#cfe4f8}
+.bar{display:flex;gap:5px;margin-bottom:14px}.bar i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
+.bar .ok{background:#00ff86}.bar .bad{background:#ff8a8a}.bar .now{background:var(--cyan)}
+.opt{display:block;width:100%;margin:0 0 10px;padding:14px 16px;text-align:start;font-family:inherit;font-weight:500;font-size:16.5px;line-height:1.6;color:#fff;
+  background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:14px;cursor:pointer;transition:border-color .2s,background .2s}
+.opt:not(:disabled):hover{border-color:var(--cyan);background:rgba(50,194,255,.14)}
 .opt.ok{border-color:#00ff86;background:rgba(0,255,134,.16)}.opt.bad{border-color:#ff8a8a;background:rgba(255,90,90,.18)}
-.go{padding:12px 26px;border:0;border-radius:14px;background:#00ff86;color:#00183a;font-family:inherit;font-weight:900;font-size:16px;line-height:1.4;cursor:pointer}
-dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{padding:12px 26px;border:0;border-radius:14px;background:#00ff86;color:#00183a;font-weight:700;font-size:15.5px;line-height:1.5;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s}
+.go:hover{transform:translateY(-2px);box-shadow:0 12px 28px -10px rgba(0,255,134,.7)}
+.go.alt{background:none;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+:is(button,a.go,.miss a):focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* result: the ten rules circle the score, answered ones light up in turn */
+.res{text-align:center}.res p{max-width:52ch;margin-inline:auto}
+.res h3{font-size:clamp(21px,4vw,27px);margin:12px 0 8px}
+.ring{position:relative;container-type:inline-size;width:min(340px,100%);aspect-ratio:1;margin:6px auto 10px}
+.ring .score{position:absolute;inset:0;display:grid;place-content:center;font-size:62px;font-weight:800;line-height:1.1}
+.ring .score small{font-size:17px;font-weight:500;color:#cfe4f8}
+.ring .o{position:absolute;inset-inline:0;margin:auto;left:0;right:0;top:calc(50% - 27px);width:54px;height:54px;border-radius:50%;padding:9px;
+  transform:rotate(calc(var(--k)*360deg/var(--n))) translateY(-41cqw) rotate(calc(var(--k)*-360deg/var(--n)));
+  background:rgba(255,255,255,.08);opacity:.45}
+.ring .o img{width:100%;height:100%;object-fit:contain;display:block}
+.ring .o.ok{opacity:1;background:var(--brand);box-shadow:0 0 22px rgba(0,255,134,.55);animation:lit .6s var(--spring-ease) backwards;animation-delay:calc(var(--k)*.13s + .2s)}
+@keyframes lit{from{opacity:0;scale:.2}}
+.res.win .ring .score{animation:beat 1.1s var(--spring-ease) 1.5s backwards;color:#00ff86;text-shadow:0 0 34px rgba(0,255,134,.6)}
+@keyframes beat{from{scale:.4;opacity:0}}
+.big{width:150px;height:150px;margin:4px auto;display:block;animation:beat .9s var(--spring-ease) backwards;filter:drop-shadow(0 0 26px rgba(0,255,134,.7))}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.miss{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.miss a{color:#fff;font-size:15px;padding:7px 14px;border-radius:12px;background:rgba(255,138,138,.2);text-decoration:none}
+.miss a:hover{background:rgba(255,138,138,.36)}
+canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:9;pointer-events:none}
+
+/* source sheet: the clause as written, on paper white */
+#src{background:#fff;color:#12233f;border:0;width:min(760px,calc(100vw - 24px))}
+#src .dh{background:#001f5e;color:#fff}#src .dh h2{font-size:clamp(16px,3vw,20px)}#src .dh button{background:#0080ff}
+#src .meta{margin:0 0 14px;font-size:14px;color:#4a5b78;line-height:1.7}
+#src .lead{font-size:17px;font-weight:600;line-height:1.9;margin:0 0 10px;border-radius:10px}
+#src ol{list-style:none;margin:0;padding:0}
+#src li{white-space:pre-line;font-size:16.5px;line-height:1.85;padding:9px 14px;border-radius:10px;position:relative;padding-inline-start:30px}
+#src li::before{content:"•";position:absolute;inset-inline-start:12px}
+#src .hit-src{background:#fff0a8;box-shadow:0 0 0 2px #f0b400;padding-inline-end:14px}#src .lead.hit-src{padding:8px 12px}
+
+/* ---- long read under the diagram ---- */
+.read{color:#fff;padding:clamp(40px,7vw,84px) clamp(4px,2vw,24px) 20px}
+.read h2{margin:0;font-weight:800;font-size:clamp(24px,4vw,36px);line-height:1.5}
+.read .in{max-width:62ch;margin:10px 0 0;font-size:18px;line-height:1.9;color:#dcebfb}
+.duo{display:grid;grid-template-columns:1fr;gap:6px;margin-top:22px}
+.rule{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px 48px;padding:54px 0;border-top:1px solid rgba(255,255,255,.14);scroll-margin-top:10px}
+.rule .side{position:sticky;top:28px;align-self:start}
+.rule .side img{width:104px;height:104px;object-fit:contain;display:block}
+.rule .side h3{margin:14px 0 0;font-size:24px;font-weight:800;line-height:1.5}
+.rule .side .num{font-family:"Alexandria",sans-serif;font-weight:700;color:#00ff86;font-size:16px}
+.rule .acts{justify-content:flex-start}
+.rule .acts a{text-decoration:none}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:22px;list-style:none;padding:0;margin:26px 0 0;counter-reset:s}
+.steps li{border-top:4px solid #ff6b6b;padding-top:12px;font-size:15.5px;line-height:1.75}
+.steps b{display:block;font-family:"Alexandria",sans-serif;font-size:18px;margin-bottom:4px}
+.steps .ref{margin:2px 0 0;padding-inline-start:0}
+.final{margin-top:70px;padding:clamp(28px,5vw,54px);border-radius:28px;background:linear-gradient(225deg,#0027b9 0%,#0070e8 60%,#00b98a 100%);text-align:center}
+.final .in{margin-inline:auto;color:#fff}.final .go{display:inline-block;margin-top:20px;font-size:18px;padding:15px 38px;text-decoration:none}
+.srcs{columns:3 260px;gap:30px;margin-top:20px}.srcs .ref{display:block;white-space:normal;text-align:start;font-size:15px;padding:7px 0;margin:0;line-height:1.7}
+@media (prefers-reduced-motion:no-preference){.js .rv{opacity:0;translate:0 34px;transition:opacity .8s ease,translate .9s var(--ease)}.js .rv.in-view{opacity:1;translate:0 0}}
+
+/* mastered rule: its number turns gold */
+.node.won .badge{background:linear-gradient(135deg,#ffe07a,#f0a400);color:#3a2500}
+.node.won .badge::after{content:"✓";position:absolute;margin:-34px 0 0 -34px;width:20px;height:20px;border-radius:50%;background:#00ff86;color:#00183a;font:700 12px/20px sans-serif;text-align:center}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.rule{grid-template-columns:1fr;padding:38px 0}.rule .side{position:static;display:grid;grid-template-columns:72px 1fr;column-gap:16px;align-items:center}
+  .rule .side img{width:72px;height:72px;grid-row:span 2}.rule .side h3{margin:0;font-size:21px}.rule .side .num{align-self:end}.txt{font-size:16.5px}.txt p:first-child{font-size:17.5px}}
 @media (max-width:760px){.lists{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 
@@ -174,11 +245,12 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
 .hero .cut .w{top:30%;inset-inline-start:-18%;width:78%;height:46%;background:#fff;clip-path:polygon(0 18%,100% 0,100% 82%,0 100%);opacity:.08}
 .hero .scene{position:absolute;inset:auto 0 22px;z-index:1}
 /* cover: the narrow panel shows the tower, the wide phone panel shows the full cable span */
-.hero .scene img{display:block;width:100%;height:535px;object-fit:cover;filter:drop-shadow(0 0 14px rgba(190,240,255,.35))}
+.hero .scene img{display:block;width:100%;height:480px;object-fit:cover;filter:drop-shadow(0 0 14px rgba(190,240,255,.35))}
 .hero .cap{position:absolute;inset-inline:0;top:26px;text-align:center;color:#fff;z-index:2;padding:0 24px}
 .hero .cap .k{font-size:12px;letter-spacing:3px;color:#eafaf6;font-weight:800}
 .hero .cap h2{margin:.25em 0 0;font-size:24px;font-weight:900;line-height:1.3}
-.hero .cap p{margin:.5em auto 0;max-width:34ch;font-size:13.5px;color:#eef9ff;font-weight:600;line-height:1.6}
+.hero .cap p{margin:.5em auto 0;max-width:34ch;font-size:15px;color:#fff;font-weight:500;line-height:1.7}
+.hero .cap .go{margin-top:14px;text-decoration:none;display:inline-block}
 
 .foot{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;
   padding:14px clamp(18px,3vw,34px);color:rgba(230,245,255,.65);font-size:12px;font-weight:600;background:rgba(255,255,255,.03);border-top:1px solid rgba(255,255,255,.08)}
@@ -202,7 +274,7 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
   .pill .tx .t{font-size:16px}
   .pill .tx .d,.node:hover .tx .d,.node:has(:focus-visible) .tx .d{grid-template-rows:1fr;opacity:1;font-size:13.5px;line-height:1.6}
   .node:hover,.node:has(:focus-visible){transform:none}
-  .hero{min-height:440px}.hero .scene img{height:270px}
+  .hero{min-height:510px}.hero .scene img{height:270px}
   .hero .hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.node,.node *,.hub{transition:none!important}.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx))}}
@@ -235,6 +307,7 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
           <div class="k">LIFE SAVING RULES</div>
           <h2>عشر قواعد تحمي حياتك</h2>
           <p>اضغط على أي قاعدة لتفتح شرحها ومقطعها واختبارها.</p>
+          <a class="go" href="#test">اختبار القواعد العشر</a>
         </div>
         <div class="scene" aria-hidden="true">
           <img src="img/lsr/hero.webp" alt="">
@@ -249,9 +322,13 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
 </div>
 
-<dialog id="dlg" aria-labelledby="dt"></dialog>
+<main class="wrap read" id="read"></main>
 
-<script src="lsr-data.js?v=1"></script>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<dialog id="src" aria-labelledby="st"></dialog>
+
+<script src="lsr-source.js?v=2"></script>
+<script src="lsr-data.js?v=2"></script>
 <script>
 /* Icons: img/lsr/rNN.png — OpenArt vector pictograms (navy + gold), background-cleaned. Titles + descriptions from the official Life Saving Rules document (rules 1–10). */
 const RULES=[
@@ -296,49 +373,154 @@ const phone=matchMedia("(max-width:760px)");
 function fit(){if(phone.matches){gw.style.height="";return}const s=Math.min(1,gw.clientWidth/1180);g.style.setProperty('--s',s);gw.style.height=(g.offsetHeight*s)+'px';}
 new ResizeObserver(fit).observe(gw);fit();
 
-/* The hash drives the dialog (#r1..#r10, #video), so the phone's Back button closes it. */
-const dlg=document.getElementById('dlg');
-const vid=(src,poster)=>src?`<div class="vid"><video src="${src}" ${poster?`poster="${poster}"`:''} controls playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture></video></div>`
+const $=(q,p=document)=>p.querySelector(q),dlg=$('#dlg'),src=$('#src');
+const ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* progress lives in this browser only; private mode simply starts fresh */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('lsr:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('lsr:'+k,JSON.stringify(v))}catch(e){}}};
+const icon=(i,c='')=>`<img class="${c}" src="img/lsr/r${String(i+1).padStart(2,'0')}w.png?v=2" alt="" loading="lazy">`;
+
+/* ---- sources ---- */
+function clause(ref){const [k,n]=ref.split('/'),c=SRC[k];let p=c.p,m=0;for(const x of c.items){if(m>=+n)break;if(x[0]==='@')p=+x.slice(1);else m++}return {k,n:+n,c,p}}
+const refBtn=(ref,label)=>{const {c,p}=clause(ref);return `<button type="button" class="ref" data-ref="${ref}" aria-label="المصدر: البند ${c.no} صفحة ${ar(p)}">${label||'البند '+c.no}</button>`};
+function openSrc(ref){
+  const {n,c,p}=clause(ref);let m=0;
+  src.innerHTML=`<div class="dh"><h2 id="st">${c.no} ${c.t}</h2><button type="button" data-close aria-label="إغلاق المصدر">✕</button></div><div class="db">
+    <p class="meta">${ar(SRC_DOC)}، صفحة ${ar(p)}. النص كما ورد في الضابط، والجزء المظلّل هو مصدر المعلومة.</p>
+    <p class="lead ${n===0?'hit-src':''}">${c.lead}</p><ol>${c.items.filter(x=>x[0]!=='@').map(x=>`<li class="${++m===n?'hit-src':''}">${x}</li>`).join('')}</ol></div>`;
+  if(!src.open){src.showModal();history.pushState({src:1},'')}   // Back closes the sheet first
+  $('.hit-src',src).scrollIntoView({block:'center'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ref]');if(b)openSrc(b.dataset.ref)});
+src.addEventListener('close',()=>{if(history.state?.src)history.back()});
+addEventListener('popstate',()=>{if(src.open&&!history.state?.src)src.close()});
+
+/* ---- shared rule text ---- */
+const list=(cls,a)=>`<ul class="${cls}">${a.map(x=>`<li>${x[0]}${refBtn(x[1])}</li>`).join('')}</ul>`;
+const text=c=>`<div class="txt"><p>${c.why[0]}</p><p>${c.why[1]}${refBtn(c.why[2])}</p>
+  <div class="lists"><div><h3>المطلوب منك</h3>${list('yes',c.yes)}</div><div><h3>مخالفات احذرها</h3>${list('no',c.no)}
+  <h3>اسأل نفسك قبل أن تبدأ</h3><ul class="ask">${c.ask.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`;
+
+$('#read').innerHTML=`
+  <section class="rv"><h2>قبل أي عمل</h2><p class="in">القواعد العشر ليست إرشادات اختيارية. هذه الخطوات تسبقها كلها، مهما كانت المهمة.</p><div class="txt duo">${list('yes',LSR_BEFORE)}</div></section>
+  <h2 class="rv" style="margin:70px 0 34px">القواعد العشر بالتفصيل</h2>
+  ${LSR.map((c,i)=>`<article class="rule rv" id="rule-${i+1}"><div class="side">${icon(i)}<div class="num">القاعدة ${RULES[i].n}</div><h3>${RULES[i].t}</h3></div>
+    <div>${text(c)}<div class="acts"><a class="go" href="#r${i+1}q">اختبر نفسك في هذه القاعدة</a></div></div></article>`).join('')}
+  <section class="rv" style="border-top:1px solid rgba(255,255,255,.14);padding-top:54px"><h2>لك صلاحية إيقاف العمل</h2>
+    <p class="in">إذا رأيت عملًا غير آمن، أوقفه. هذا حقك وواجبك، موظفًا كنت أو مقاولًا، دون خوف من أي رد فعل.${refBtn('s1/0')}</p>
+    <ol class="steps">${LSR_STOP.map(x=>`<li><b>${x[0]}</b>${x[1]}<br>${refBtn(x[2])}</li>`).join('')}</ol></section>
+  <section class="final rv"><h2>اختبار القواعد العشر</h2><p class="in" id="best"></p><a class="go" href="#test">ابدأ الاختبار</a></section>
+  <section class="rv" style="margin-top:64px"><h2>المصادر</h2><p class="in">كل المعلومات من ${ar(SRC_DOC)}. اضغط على أي بند لتقرأ نصه.</p>
+    <div class="srcs">${Object.keys(SRC).map(k=>refBtn(k+'/0',`${SRC[k].no} ${SRC[k].t}، ص ${ar(SRC[k].p)}`)).join('')}</div></section>`;
+document.documentElement.classList.add('js');
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('.rv').forEach(x=>io.observe(x))}
+
+function progress(){
+  const won=store.get('won',[]),best=store.get('best',0);
+  document.querySelectorAll('.node').forEach(n=>n.classList.toggle('won',won.includes(+$('a.hit',n).hash.slice(2))));
+  $('#best').textContent=`سؤال من كل قاعدة، والأسئلة تتغير في كل محاولة. تحتاج ٩ من ١٠ لتجتاز.${best?` أفضل نتيجة لك ${ar(best)} من ١٠.`:''}${won.length?` أتقنت حتى الآن ${ar(won.length)} من ١٠ قواعد.`:''}`;
+}
+progress();
+
+/* ---- dialogs. The hash drives them (#r1..#r10, #r1q jumps to its quiz, #video, #test), so the phone's Back button closes them. ---- */
+const vid=(s,poster)=>s?`<div class="vid"><video src="${s}" ${poster?`poster="${poster}"`:''} controls playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture></video></div>`
   :'<div class="vid empty">مقطع هذه القاعدة يُضاف قريبًا</div>';
-const head=(t,img)=>`<div class="dh">${img?`<img src="${img}" alt="">`:''}<h2 id="dt">${t}</h2><button type="button" data-close aria-label="إغلاق">✕</button></div>`;
-const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+const head=(t,i)=>`<div class="dh">${i>=0?icon(i):''}<h2 id="dt">${t}</h2><button type="button" data-close aria-label="إغلاق">✕</button></div>`;
 function route(){
-  const h=location.hash,i=/^#r([1-9]|10)$/.test(h)?+h.slice(2)-1:-1;
-  if(i<0&&h!=='#video'){if(dlg.open)dlg.close();return}
-  if(i<0)dlg.innerHTML=head('شرح جميع القواعد العشر')+`<div class="db">${vid(LSR_VIDEO.src,LSR_VIDEO.poster)}</div>`;
-  else{const c=LSR[i],r=RULES[i];
-    dlg.innerHTML=head(r.n+' '+r.t,`img/lsr/r${String(i+1).padStart(2,'0')}w.png?v=2`)+`<div class="db"><p class="why">${c.why}</p>
-      <div class="lists"><div><h3>افعل</h3><ul>${li(c.yes)}</ul></div><div class="no"><h3>لا تفعل</h3><ul>${li(c.no)}</ul></div></div>
-      <h3>المقطع</h3>${vid(c.video)}<h3>اختبر نفسك</h3><div class="qz"></div></div>`;
-    quiz(c.quiz)}
+  const h=location.hash,m=h.match(/^#r([1-9]|10)(q?)$/);
+  if(!m&&h!=='#video'&&h!=='#test'){if(dlg.open)dlg.close();return}
+  if(h==='#video')dlg.innerHTML=head('شرح جميع القواعد العشر')+`<div class="db">${vid(LSR_VIDEO.src,LSR_VIDEO.poster)}</div>`;
+  else if(h==='#test')dlg.innerHTML=head('اختبار القواعد العشر')+'<div class="db"><div class="qz"></div></div>';
+  else{const i=m[1]-1;dlg.innerHTML=head(RULES[i].n+' '+RULES[i].t,i)+`<div class="db">${text(LSR[i])}<h3>المقطع</h3>${vid(LSR[i].video)}<h3>اختبر نفسك</h3><div class="qz"></div></div>`}
   if(!dlg.open)dlg.showModal();
   dlg.scrollTop=0;
+  if(h==='#test')intro(TEST);else if(m){intro(ruleQuiz(m[1]-1));if(m[2])$('.qz',dlg).scrollIntoView({block:'start'})}
 }
-dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
+for(const d of [dlg,src])d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
 dlg.addEventListener('contextmenu',e=>{if(e.target.closest('video'))e.preventDefault()});
 dlg.addEventListener('close',()=>{dlg.innerHTML='';if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);
 
+/* ---- quiz ---- */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function quiz(bank){
-  const box=dlg.querySelector('.qz'),qs=shuffle(bank);let k=0,score=0;
-  const start=(t,b)=>{box.innerHTML=`<p class="q">${t}</p><button type="button" class="go">${b}</button>`};
-  start(`${qs.length} أسئلة قصيرة عن هذه القاعدة.`,'ابدأ الاختبار');box.lastChild.onclick=ask;
+/* unseen questions first; when a rule's bank runs out, start over without repeating the last draw */
+function draw(i,n){
+  const all=LSR[i].quiz.map((_,k)=>k),last=store.get('last'+i,[]);let seen=store.get('seen'+i,[]);
+  let pick=shuffle(all.filter(k=>!seen.includes(k))).slice(0,n);
+  if(pick.length<n){pick=pick.concat(shuffle(all.filter(k=>!pick.includes(k)&&!last.includes(k))).slice(0,n-pick.length));seen=[]}
+  store.set('seen'+i,seen.concat(pick));store.set('last'+i,pick);
+  return pick.map(k=>({i,q:LSR[i].quiz[k]}));
+}
+const ruleQuiz=i=>({i,intro:'٥ أسئلة عشوائية من بنك هذه القاعدة، وتتغير في كل محاولة.',get:()=>draw(i,5)});
+const TEST={intro:'١٠ أسئلة، سؤال من كل قاعدة. تحتاج ٩ من ١٠ لتجتاز.',get:()=>shuffle(LSR.map((_,i)=>draw(i,1)[0]))};
+function intro(z){const b=$('.qz',dlg);b.innerHTML=`<p class="q">${z.intro}</p><button type="button" class="go">ابدأ الاختبار</button>`;$('.go',b).onclick=()=>run(z)}
+function run(z){
+  const box=$('.qz',dlg),qs=z.get(),res=[];$('canvas.fx')?.remove();ask();
   function ask(){
-    const [q,o,why]=qs[k];
-    box.innerHTML=`<p class="n">السؤال ${k+1} من ${qs.length}</p><p class="q" tabindex="-1">${q}</p>${shuffle(o).map(x=>`<button type="button" class="opt">${x}</button>`).join('')}<div role="status"></div>`;
-    box.querySelector('.q').focus({preventScroll:true});
+    const k=res.length,{q:[t,o,why,ref]}=qs[k];
+    box.innerHTML=`<p class="n">السؤال ${ar(k+1)} من ${ar(qs.length)}</p><div class="bar" aria-hidden="true">${qs.map((_,j)=>`<i class="${j<k?(res[j]?'ok':'bad'):j===k?'now':''}"></i>`).join('')}</div>
+      <p class="q" tabindex="-1">${t}</p>${shuffle(o).map(x=>`<button type="button" class="opt">${x}</button>`).join('')}<div role="status"></div>`;
+    $('.q',box).focus({preventScroll:true});box.scrollIntoView({block:'start'});
     box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-      const ok=b.textContent===o[0];if(ok)score++;
+      const ok=b.textContent===o[0];res.push(ok);
       box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===o[0])x.classList.add('ok')});
       if(!ok)b.classList.add('bad');
-      box.lastChild.innerHTML=`<p><b>${ok?'✓ إجابة صحيحة.':'✕ إجابة خاطئة.'}</b> ${why}</p>`;
-      const n=document.createElement('button');n.type='button';n.className='go';n.textContent=k+1<qs.length?'السؤال التالي':'النتيجة';
-      n.onclick=()=>{if(++k<qs.length)ask();else{start(`نتيجتك ${score} من ${qs.length}. ${score===qs.length?'ممتاز، أتقنت القاعدة.':'راجع الشرح في الأعلى ثم أعد المحاولة.'}`,'أعد الاختبار');box.lastChild.onclick=()=>quiz(bank)}};
+      box.lastChild.innerHTML=`<p><b>${ok?'✓ إجابة صحيحة.':'✕ إجابة خاطئة.'}</b> ${why} ${refBtn(ref,'اقرأ البند')}</p>`;
+      const n=document.createElement('button');n.type='button';n.className='go';n.textContent=res.length<qs.length?'السؤال التالي':'النتيجة';
+      n.onclick=()=>res.length<qs.length?ask():done();
       box.append(n);n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'});
     });
   }
+  function done(){
+    const score=res.filter(Boolean).length,full=score===qs.length;
+    if(z.i>=0){
+      if(full){const w=store.get('won',[]);if(!w.includes(z.i+1))store.set('won',w.concat(z.i+1))}
+      const left=10-store.get('won',[]).length,next=LSR.findIndex((_,i)=>!store.get('won',[]).includes(i+1));
+      box.innerHTML=`<div class="res ${full?'win':''}">${full?icon(z.i,'big'):''}<h3>${full?'أتقنت القاعدة!':`نتيجتك ${ar(score)} من ٥`}</h3>
+        <p>${full?(left?`خمس إجابات صحيحة، ورقم القاعدة صار ذهبيًا في اللوحة. باقي لك ${ar(left)} لتكمل العشر.`:'أكملت القواعد العشر كلها. جرّب الآن الاختبار الشامل.'):'راجع الشرح ثم أعد المحاولة. تحتاج ٥ من ٥ ليصير رقم القاعدة ذهبيًا، والأسئلة القادمة مختلفة.'}</p>
+        <div class="acts"><button type="button" class="go ${full?'alt':''}">أعد بأسئلة جديدة</button>${full?`<a class="go" style="text-decoration:none" href="${left?`#r${next+1}`:'#test'}">${left?'القاعدة التالية':'الاختبار الشامل'}</a>`:''}</div></div>`;
+      if(full)celebrate(false);
+    }else{
+      const pass=score>=9,best=store.get('best',0),streak=pass?store.get('streak',0)+1:0;
+      store.set('best',Math.max(best,score));store.set('streak',streak);
+      const by=qs.map((x,k)=>({i:x.i,ok:res[k]})).sort((a,b)=>a.i-b.i),miss=by.filter(x=>!x.ok);
+      box.innerHTML=`<div class="res ${pass?'win':''}"><div class="ring" style="--n:10">${by.map((x,k)=>`<span class="o ${x.ok?'ok':''}" style="--k:${k}">${icon(x.i)}</span>`).join('')}<div class="score">${ar(score)}<small>من ١٠</small></div></div>
+        <h3>${full?'علامة كاملة!':pass?'اجتزت الاختبار!':score>=7?'قريب جدًا من الاجتياز':'ابدأ بمراجعة القواعد التي فاتتك'}</h3>
+        <p>${full?'أضأت القواعد العشر كلها.':pass?'باقي لك سؤال واحد على العلامة الكاملة.':`باقي لك ${ar(9-score)} ${9-score===1?'إجابة صحيحة':'إجابات صحيحة'} لتجتاز.`}
+          ${streak>1?`اجتزت ${ar(streak)} مرات متتالية، حافظ عليها.`:best&&score>best?'وهذه أفضل نتيجة لك حتى الآن.':best>score?`أفضل نتيجة لك ${ar(best)}، هل تتجاوزها؟`:''}</p>
+        ${miss.length?`<p>راجع ما فاتك:</p><div class="miss">${miss.map(x=>`<a href="#r${x.i+1}">${RULES[x.i].t}</a>`).join('')}</div>`:''}
+        <div class="acts"><button type="button" class="go">${full?'أثبتها بأسئلة جديدة':pass?'أعد واجمع العشر':'أعد بأسئلة جديدة'}</button></div></div>`;
+      if(pass)celebrate(true);
+    }
+    $('.go',box).onclick=()=>run(z);progress();
+    dlg.scrollTop=0;box.scrollIntoView({block:'center'});$('.acts .go',box).focus({preventScroll:true});
+  }
 }
+
+/* rule: one confetti burst. Full test: fireworks for five seconds over falling confetti. */
+function celebrate(big){
+  if(navigator.vibrate)navigator.vibrate(big?[60,40,60,40,160]:[50,40,90]);
+  if(calm.matches)return;
+  const cv=document.createElement('canvas'),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,C=['#00ff86','#32c2ff','#0080ff','#ffffff','#ffd15c'];
+  cv.className='fx';dlg.append(cv);
+  const P=[],R=Math.random,pick=()=>C[R()*C.length|0];
+  const paper=(px,py,vx,vy)=>P.push({px,py,vx,vy,g:.22,d:.985,w:6+R()*6,h:9+R()*8,a:R()*6,s:(R()-.5)*.3,c:pick(),l:1,f:.0045});
+  const burst=(px,py)=>{const c=pick(),n=70;for(let i=0;i<n;i++){const a=i/n*6.283,v=3+R()*5;P.push({px,py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,d:.97,r:2.4,c:R()<.25?'#fff':c,l:1,f:.014})}};
+  for(let i=0;i<(big?120:160);i++)paper(W/2+(R()-.5)*80,H*.5,(R()-.5)*16,-R()*15-5);
+  let t0=performance.now(),next=0;
+  (function tick(t){
+    const e=(t||t0)-t0;if(!cv.isConnected)return;
+    if(big&&e<5000&&e>=next){burst(W*(.12+R()*.76),H*(.12+R()*.4));for(let i=0;i<14;i++)paper(R()*W,-20,(R()-.5)*3,R()*2);next=e+330}
+    x.clearRect(0,0,W,H);
+    for(let i=P.length;i--;){const p=P[i];p.vx*=p.d;p.vy=p.vy*p.d+p.g;p.px+=p.vx;p.py+=p.vy;p.l-=p.f;if(p.l<=0||p.py>H+30){P.splice(i,1);continue}
+      x.globalAlpha=Math.min(1,p.l*1.6);x.fillStyle=p.c;
+      if(p.r){x.beginPath();x.arc(p.px,p.py,p.r,0,6.283);x.fill()}
+      else{p.a+=p.s;x.save();x.translate(p.px,p.py);x.rotate(p.a);x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}}
+    if(P.length||(big&&e<5000))requestAnimationFrame(tick);else cv.remove();
+  })();
+}
+route();
 </script>
 </body>
 </html>

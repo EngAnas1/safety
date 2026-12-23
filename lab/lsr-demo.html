@@ -18,7 +18,7 @@
   --bg-line:#e6e8eb; --chip:#eaf1fb; --white:#fff;
   --shadow:0 16px 36px -18px rgba(13,52,96,.40);
   --shadow-hi:0 24px 54px -20px rgba(11,120,160,.55);
-  --ease:cubic-bezier(.22,1,.36,1);
+  --ease:cubic-bezier(.22,1,.36,1); --spring-ease:cubic-bezier(.34,1.5,.64,1);
 }
 *{box-sizing:border-box}
 /* solid colour: iOS Safari tints its top and bottom bars from it, a gradient alone leaves them white */
@@ -51,7 +51,7 @@ body{
   position:absolute;top:0;left:50%;transform:translateX(-50%) scale(var(--s,1));transform-origin:top center}
 
 /* ---- diagram ---- */
-.stage{position:relative;padding:22px 20px}
+.stage{position:relative;padding:42px 20px}
 .diagram{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:26px;min-height:660px}
 .col{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:8px 0;z-index:2}
 
@@ -69,39 +69,53 @@ body{
 .hub h1 b{background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 .node{--dx:0px;transform:translateX(var(--dx)) scale(1);transform-origin:center;
-  transition:transform .4s var(--ease);opacity:0;animation:pop .55s var(--ease) forwards;animation-delay:calc(var(--i)*.06s + .15s)}
-@keyframes pop{from{opacity:0;transform:translateX(var(--dx)) scale(.84)}to{opacity:1;transform:translateX(var(--dx)) scale(1)}}
+  height:76px;display:grid;align-content:center; /* fixed slot: an opening card never pushes its neighbours */
+  transition:transform .6s var(--ease),opacity .45s ease;
+  animation:pop .55s var(--ease) backwards;animation-delay:calc(var(--i)*.06s + .15s)} /* not "forwards": that would lock transform and kill the hover */
+@keyframes pop{from{opacity:0;transform:translateX(var(--dx)) scale(.84)}}
 /* arc around the hub: top and bottom nodes lean in, the middle one stays clear of the circle */
 .col.right .node:is(:nth-child(1),:nth-child(5)){--dx:44px}.col.right .node:is(:nth-child(2),:nth-child(4)){--dx:12px}
 .col.left .node:is(:nth-child(1),:nth-child(5)){--dx:-44px}.col.left .node:is(:nth-child(2),:nth-child(4)){--dx:-12px}
 
-.node .row{display:flex;align-items:center;gap:10px}
+/* grow away from the hub, so the number never reaches its ring */
+.col.left .node{transform-origin:left center}.col.right .node{transform-origin:right center}
+.node .row{position:relative;display:flex;align-items:center;gap:10px}
 .col.left .node .row{flex-direction:row-reverse}
 .badge{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
   font-weight:900;font-size:16px;color:#fff;background:var(--brand);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.4);
-  font-variant-numeric:tabular-nums;letter-spacing:.5px;border:2px solid #fff}
+  font-variant-numeric:tabular-nums;letter-spacing:.5px;border:2px solid #fff;
+  transition:transform .6s var(--spring-ease),box-shadow .5s ease}
 .pill{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:12px 16px;border-radius:30px;
-  background:#fff;border:1px solid var(--bg-line);box-shadow:var(--shadow);min-height:60px}
+  background:#fff;border:1px solid var(--bg-line);box-shadow:var(--shadow);min-height:60px;transition:box-shadow .5s ease}
 .col.left .pill{flex-direction:row-reverse}
 .pill .ic{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
-  background:#fff;box-shadow:inset 0 0 0 1px var(--bg-line),0 2px 6px -2px rgba(0,16,40,.28)}
+  background:#fff;box-shadow:inset 0 0 0 1px var(--bg-line),0 2px 6px -2px rgba(0,16,40,.28);transition:transform .6s var(--spring-ease)}
 .pill .ic img{width:80%;height:80%;object-fit:contain;display:block}
 .pill .tx{flex:1;min-width:0}
 .pill .tx .t{display:block;font-weight:800;font-size:15px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
 .col.left .pill .tx{text-align:start}
-.pill .tx .d{display:block;font-size:12px;color:var(--mut);line-height:1.5;font-weight:500;
-  max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .3s,margin .45s var(--ease);margin-top:0}
+.pill .tx .d{display:grid;grid-template-rows:0fr;font-size:12px;color:var(--mut);line-height:1.5;font-weight:500;
+  opacity:0;transition:grid-template-rows .55s var(--ease),opacity .25s ease}
+.pill .tx .d>span{min-height:0;overflow:hidden;transform:translateY(8px);transition:transform .6s var(--ease)}
+.pill .tx .d>span::before{content:"";display:block;height:6px}
 
 .node.fill .pill{background:var(--brand) border-box;border-color:transparent}
 .node.fill .pill .tx .t{color:#fff}.node.fill .pill .tx .d{color:#eafaf6}
 .node.fill .badge{background:#fff;color:var(--blue)}
 
 .node{position:relative}
-.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx)) scale(1.07);z-index:9}
-.node:hover .pill,.node:has(:focus-visible) .pill{box-shadow:var(--shadow-hi)}
-.node:hover .tx .d,.node:has(:focus-visible) .tx .d{max-height:140px;opacity:1;margin-top:6px}
+.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx)) scale(1.06);z-index:9}
+.diagram:has(.node:is(:hover,:has(:focus-visible))) .node:not(:hover,:has(:focus-visible)){opacity:.5}
+.node:hover .pill,.node:has(:focus-visible) .pill{box-shadow:0 26px 60px -18px rgba(0,190,255,.6),0 0 0 3px rgba(50,194,255,.35)}
+.node:hover .badge,.node:has(:focus-visible) .badge{transform:scale(1.1);box-shadow:0 0 0 5px rgba(0,255,134,.22),0 0 26px rgba(0,255,134,.5)}
+.node:hover .ic,.node:has(:focus-visible) .ic{transform:scale(1.14)}
+/* each icon makes its own small gesture once: --a then --b, set per rule in RULES */
+.node:hover .ic img,.node:has(:focus-visible) .ic img{animation:gesture .95s ease-in-out .08s}
+@keyframes gesture{30%{transform:var(--a)}65%{transform:var(--b)}}
+.node:hover .tx .d,.node:has(:focus-visible) .tx .d{grid-template-rows:1fr;opacity:1;transition-delay:0s,.12s}
+.node:hover .tx .d>span,.node:has(:focus-visible) .tx .d>span{transform:none}
 .node a.hit{position:absolute;inset:0;border-radius:30px;outline:none;z-index:2}
-.node a.hit:focus-visible ~ .row .pill{outline:3px solid var(--cyan);outline-offset:3px}
+.node a.hit:focus-visible ~ .pill{outline:3px solid var(--cyan);outline-offset:3px}
 
 /* ---- hub opens the all-rules clip ---- */
 .hub{transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
@@ -174,7 +188,8 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
   .stage{padding:16px 14px}
   .diagram{grid-template-columns:minmax(0,1fr);gap:12px;min-height:0}
   .col{display:contents}
-  .col .node.node:nth-child(n){--dx:0px}
+  .col .node.node:nth-child(n){--dx:0px;height:auto;opacity:1}
+  .pill .tx .d>span{transform:none}
   .hub{order:-1;justify-self:stretch;width:auto;height:auto;border-radius:22px;padding:22px;box-shadow:none}
   .hub::before,.hub::after{display:none}
   .hub .cue{max-height:none;opacity:1;font-size:15px}
@@ -183,12 +198,12 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
   .node .row,.pill{align-items:flex-start}
   .pill{border-radius:20px;padding:14px 16px}
   .pill .tx .t{font-size:16px}
-  .pill .tx .d,.node:hover .tx .d,.node:has(:focus-visible) .tx .d{max-height:none;opacity:1;margin-top:4px;font-size:13.5px;line-height:1.6}
+  .pill .tx .d,.node:hover .tx .d,.node:has(:focus-visible) .tx .d{grid-template-rows:1fr;opacity:1;font-size:13.5px;line-height:1.6}
   .node:hover,.node:has(:focus-visible){transform:none}
   .hero{min-height:400px}.hero .scene{padding-bottom:20px}.hero .scene img{width:175px}
   .hero .hint{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important}.node{opacity:1;transform:translateX(var(--dx))}.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.node,.node *,.hub{transition:none!important}.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx))}}
 </style>
 </head>
 <body>
@@ -249,15 +264,27 @@ const RULES=[
   {n:'٠٩',t:'عمليات الرفع',d:'خطّط لعملية الرفع واضبط المنطقة: مُعِدّ معتمد، معدات مفحوصة، ومنطقة عزل تمنع المرور تحت الحمل.',k:'lift',side:'L',fill:1},
   {n:'١٠',t:'قيادة المركبات أو المعدات',d:'اتبع قواعد القيادة الآمنة: ربط الحزام، رخصة سارية، عدم القيادة عند الإرهاق، وعدم استخدام الجوال.',k:'drive',side:'L'}
 ];
+const GESTURE=[
+  ['translateY(-4px) rotate(-10deg)','translateY(2px) scale(.94)'],  // lock snaps shut
+  ['translateY(-5px) scale(1.08)','translateY(2px) scale(.94)'],    // permit is stamped
+  ['rotate(-16deg)','rotate(14deg)'],                               // glove waves
+  ['translateY(7px)','translateY(-3px)'],                           // harness catches the fall
+  ['translateX(-4px) rotate(-7deg)','translateX(4px) rotate(7deg)'],// warning shake
+  ['scale(.92,1.16) translateY(-2px)','scale(1.08,.92)'],           // flame flickers
+  ['translateY(-5px)','translateY(5px)'],                           // climbs down
+  ['translateX(-7px) rotate(-8deg)','translateX(3px)'],             // steps away
+  ['rotate(-9deg)','rotate(7deg)'],                                 // load sways
+  ['rotate(-55deg)','rotate(40deg)']                                // wheel turns
+];
 const colR=document.getElementById('colR'),colL=document.getElementById('colL');
 RULES.forEach((r,i)=>{
   const el=document.createElement('div');
   el.className='node'+(r.fill?' fill':'');
   el.style.setProperty('--i',i);
-  el.innerHTML=`<a class="hit" href="#r${i+1}" aria-label="${r.t}: الشرح والمقطع والاختبار"></a>
-    <div class="row"><div class="badge">${r.n}</div>
+  el.style.setProperty('--a',GESTURE[i][0]);el.style.setProperty('--b',GESTURE[i][1]);
+  el.innerHTML=`<div class="row"><a class="hit" href="#r${i+1}" aria-label="${r.t}: الشرح والمقطع والاختبار"></a><div class="badge">${r.n}</div>
       <div class="pill"><span class="ic"><img src="img/lsr/r${String(i+1).padStart(2,'0')}.png" alt="" loading="lazy"></span>
-        <span class="tx"><span class="t">${r.t}</span><span class="d">${r.d}</span></span></div></div>`;
+        <span class="tx"><span class="t">${r.t}</span><span class="d"><span>${r.d}</span></span></span></div></div>`;
   (r.side==='R'?colL:colR).appendChild(el);
 });
 

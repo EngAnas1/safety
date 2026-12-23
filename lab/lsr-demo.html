@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#001b47">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   /* SE Saudi Energy official palette */
@@ -21,22 +21,22 @@
   --ease:cubic-bezier(.22,1,.36,1); --spring-ease:cubic-bezier(.34,1.5,.64,1);
 }
 *{box-sizing:border-box}
-h1,h2,h3,.t,.badge,.brandbar b,.go,.score{font-family:"Alexandria","IBM Plex Sans Arabic",sans-serif}
 /* solid colour: iOS Safari tints its top and bottom bars from it, a gradient alone leaves them white */
 html,body{margin:0;background-color:#001b47}
 body{
-  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);
+  font-family:"Tajawal",system-ui,sans-serif;color:var(--ink);
   background:
     radial-gradient(1100px 680px at 82% -12%,rgba(0,255,134,.15) 0%,transparent 58%),
     radial-gradient(900px 600px at 6% 110%,rgba(0,128,255,.20) 0%,transparent 55%),
     linear-gradient(135deg,#00183a 0%,#001f5e 100%) #001b47;
-  min-height:100vh;-webkit-text-size-adjust:100%;
+  min-height:100vh;-webkit-text-size-adjust:100%;isolation:isolate; /* keeps #bg above the body colour */
 }
+#bg{position:fixed;inset:0;z-index:-1;opacity:0;transition:opacity 1.6s ease}#bg.on{opacity:1}
 .trial{position:absolute;inset-inline-start:0;top:0;z-index:50;background:var(--brand);color:#06263a;
   font-weight:800;font-size:12px;padding:5px 12px;border-end-end-radius:12px;box-shadow:var(--shadow)}
 
 .wrap{max-width:1320px;margin:0 auto;padding:clamp(16px,3vw,34px)}
-.panel{position:relative;background:linear-gradient(135deg,#001b47 0%,#002a66 100%);
+.panel{position:relative;background:linear-gradient(135deg,rgba(0,24,64,.62) 0%,rgba(0,40,100,.5) 100%);
   border:1px solid rgba(255,255,255,.08);border-radius:28px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
 
 .brandbar{display:flex;align-items:center;gap:14px;padding:22px clamp(18px,3vw,34px) 10px}
@@ -66,7 +66,7 @@ body{
   mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);opacity:.85;animation:breathe 4.5s var(--ease) infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.045);opacity:.4}}
-.hub h1{margin:0;font-size:21px;font-weight:800;line-height:1.45;color:var(--navy);padding:0 20px}
+.hub h1{margin:0;font-size:23px;font-weight:900;line-height:1.3;color:var(--navy);padding:0 20px}
 .hub h1 b{background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 .node{--dx:0px;transform:translateX(var(--dx)) scale(1);transform-origin:center;
@@ -92,7 +92,7 @@ body{
 .pill .ic{flex:none;width:60px;height:60px;transition:transform .6s var(--spring-ease)}
 .pill .ic img{width:100%;height:100%;object-fit:contain;display:block}
 .pill .tx{flex:1;min-width:0}
-.pill .tx .t{display:block;font-weight:700;font-size:14.5px;line-height:1.45;color:var(--navy);letter-spacing:-.1px}
+.pill .tx .t{display:block;font-weight:800;font-size:15.5px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
 .col.left .pill .tx{text-align:start}
 .pill .tx .d{display:grid;grid-template-rows:0fr;font-size:13px;color:#43536f;line-height:1.6;font-weight:500;
   opacity:0;transition:grid-template-rows .55s var(--ease),opacity .25s ease}
@@ -127,7 +127,7 @@ body{
   font-size:13px;font-weight:800;line-height:1.35;transition:max-height .4s var(--ease),opacity .3s}
 .hub .cue svg{width:26px;height:26px}
 .hub:hover .cue,.hub:has(:focus-visible) .cue{max-height:80px;opacity:1}
-.hub:hover h1,.hub:has(:focus-visible) h1{font-size:18px}
+.hub:hover h1,.hub:has(:focus-visible) h1{font-size:19px}
 .hub a{position:absolute;inset:0;border-radius:inherit;z-index:2;outline:none}
 .hub a:focus-visible{outline:3px solid var(--cyan);outline-offset:5px}
 .hub .in{display:grid;gap:4px}
@@ -149,7 +149,7 @@ dialog[open]{animation:rise .35s var(--ease)}
 .vid.empty{aspect-ratio:auto;padding:30px 16px;border:2px dashed rgba(50,194,255,.45)}
 
 /* rule text: shared by the dialog and the long section under the diagram */
-.txt{font-size:17px;line-height:1.95;color:#f2f8ff}
+.txt{font-size:18px;line-height:1.85;color:#f2f8ff}
 .txt p{margin:0 0 12px;max-width:68ch}.txt p:first-child{font-size:19px;font-weight:600;line-height:1.85}
 .txt h3,.db h3{margin:28px 0 8px;font-size:18px;font-weight:700;color:#fff}
 .txt ul{list-style:none;margin:0;padding:0}
@@ -157,7 +157,7 @@ dialog[open]{animation:rise .35s var(--ease)}
 .txt li::before{position:absolute;inset-inline-start:2px;font-weight:700}
 .yes li::before{content:"✓";color:#00ff86}.no li::before{content:"✕";color:#ff9a9a}.ask li::before{content:"؟";color:#ffd15c}
 .lists{display:grid;grid-template-columns:1.1fr 1fr;gap:0 36px}
-.ref{font:500 13px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#7fd6ff;background:none;border:0;padding:4px 6px;margin-inline-start:4px;cursor:pointer;
+.ref{font:500 13px/1.4 "Tajawal",sans-serif;color:#7fd6ff;background:none;border:0;padding:4px 6px;margin-inline-start:4px;cursor:pointer;
   text-decoration:underline;text-decoration-color:rgba(127,214,255,.4);text-underline-offset:4px;white-space:nowrap}
 .ref:hover{color:#fff;text-decoration-color:currentColor}
 
@@ -170,7 +170,7 @@ dialog[open]{animation:rise .35s var(--ease)}
   background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);border-radius:14px;cursor:pointer;transition:border-color .2s,background .2s}
 .opt:not(:disabled):hover{border-color:var(--cyan);background:rgba(50,194,255,.14)}
 .opt.ok{border-color:#00ff86;background:rgba(0,255,134,.16)}.opt.bad{border-color:#ff8a8a;background:rgba(255,90,90,.18)}
-.go{padding:12px 26px;border:0;border-radius:14px;background:#00ff86;color:#00183a;font-weight:700;font-size:15.5px;line-height:1.5;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s}
+.go{font-family:inherit;padding:12px 26px;border:0;border-radius:14px;background:#00ff86;color:#00183a;font-weight:700;font-size:15.5px;line-height:1.5;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s}
 .go:hover{transform:translateY(-2px);box-shadow:0 12px 28px -10px rgba(0,255,134,.7)}
 .go.alt{background:none;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
 :is(button,a.go,.miss a):focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -207,7 +207,7 @@ canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:9;pointer-even
 #src .hit-src{background:#fff0a8;box-shadow:0 0 0 2px #f0b400;padding-inline-end:14px}#src .lead.hit-src{padding:8px 12px}
 
 /* ---- long read under the diagram ---- */
-.read{color:#fff;padding:clamp(40px,7vw,84px) clamp(4px,2vw,24px) 20px}
+.read{overflow-x:clip;color:#fff;padding:clamp(40px,7vw,84px) clamp(4px,2vw,24px) 20px}
 .read h2{margin:0;font-weight:800;font-size:clamp(24px,4vw,36px);line-height:1.5}
 .read .in{max-width:62ch;margin:10px 0 0;font-size:18px;line-height:1.9;color:#dcebfb}
 .duo{display:grid;grid-template-columns:1fr;gap:6px;margin-top:22px}
@@ -215,12 +215,12 @@ canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:9;pointer-even
 .rule .side{position:sticky;top:28px;align-self:start}
 .rule .side img{width:104px;height:104px;object-fit:contain;display:block}
 .rule .side h3{margin:14px 0 0;font-size:24px;font-weight:800;line-height:1.5}
-.rule .side .num{font-family:"Alexandria",sans-serif;font-weight:700;color:#00ff86;font-size:16px}
+.rule .side .num{font-weight:700;color:#00ff86;font-size:16px}
 .rule .acts{justify-content:flex-start}
 .rule .acts a{text-decoration:none}
 .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:22px;list-style:none;padding:0;margin:26px 0 0;counter-reset:s}
 .steps li{border-top:4px solid #ff6b6b;padding-top:12px;font-size:15.5px;line-height:1.75}
-.steps b{display:block;font-family:"Alexandria",sans-serif;font-size:18px;margin-bottom:4px}
+.steps b{display:block;font-size:18px;margin-bottom:4px}
 .steps .ref{margin:2px 0 0;padding-inline-start:0}
 .final{margin-top:70px;padding:clamp(28px,5vw,54px);border-radius:28px;background:linear-gradient(225deg,#0027b9 0%,#0070e8 60%,#00b98a 100%);text-align:center}
 .final .in{margin-inline:auto;color:#fff}.final .go{display:inline-block;margin-top:20px;font-size:18px;padding:15px 38px;text-decoration:none}
@@ -278,9 +278,51 @@ canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:9;pointer-even
   .hero .hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.node,.node *,.hub{transition:none!important}.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx))}}
+
+/* energy pulse from the hub to a rule */
+.bolt{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.bolt path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.6 2;stroke-dashoffset:.6;animation:run .75s cubic-bezier(.4,0,.3,1) forwards}
+.bolt .gl{stroke:#00ff86;stroke-width:12;opacity:.5;filter:blur(5px)}.bolt .co{stroke:#e9fff5;stroke-width:3.4}
+@keyframes run{to{stroke-dashoffset:-1.05}}
+.badge.zap{animation:zap .7s ease-out}
+@keyframes zap{0%{box-shadow:0 0 0 0 rgba(0,255,134,.95)}100%{box-shadow:0 0 0 20px rgba(0,255,134,0)}}
+
+/* which rule a question belongs to */
+.of{display:inline-flex;align-items:center;gap:9px;padding:5px 14px 5px 16px;margin-bottom:12px;border-radius:14px;background:linear-gradient(225deg,#0027b9,#0080ff);color:#fff;font-weight:700;font-size:15.5px;line-height:1.4}
+.of img{width:30px;height:30px;object-fit:contain}
+
+/* field decision */
+.case{scroll-margin-top:130px;position:relative;overflow:hidden;border-radius:20px;padding:24px 20px 20px;background:linear-gradient(225deg,#0b2f7d,#04255c 60%,#064b52)}
+.case>img{position:absolute;inset-inline-end:-18px;top:-18px;width:170px;height:170px;object-fit:contain;opacity:.13}
+.case .q{position:relative;font-size:20px;font-weight:700;line-height:1.7;margin:0 0 16px;max-width:46ch}
+.end{border-radius:16px;padding:18px;margin:4px 0 14px;font-size:18px;line-height:1.75;animation:land .6s var(--spring-ease)}
+.end b{display:block;font-size:21px;margin-bottom:4px}
+.end.good{background:rgba(0,255,134,.17);box-shadow:inset 0 0 0 2px #00ff86}.end.bad{background:rgba(255,90,90,.2);box-shadow:inset 0 0 0 2px #ff8a8a;animation:hit .5s ease}
+@keyframes land{from{opacity:0;scale:.9}}
+@keyframes hit{0%{opacity:0}20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
+
+/* right or violation: swipe deck */
+.play{display:grid;grid-template-columns:1fr minmax(0,430px);gap:24px 60px;align-items:center;margin-bottom:84px}
+.deck{position:relative;height:330px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sw{position:absolute;inset:0;border-radius:26px;background:#fff;color:var(--ink);padding:26px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;
+  box-shadow:0 26px 50px -24px rgba(0,0,0,.7);transform:translateY(calc(var(--p)*13px)) scale(calc(1 - var(--p)*.05));transition:transform .45s var(--ease),opacity .4s;cursor:grab}
+.sw[data-out]{pointer-events:none}
+.sw.drag{transition:none;cursor:grabbing}
+.sw img{width:88px;height:88px;object-fit:contain;pointer-events:none}
+.sw small{font-size:15px;font-weight:700;color:#0060d0}.sw p{margin:0;font-size:22px;font-weight:700;line-height:1.6}
+.sw i{position:absolute;top:22px;padding:4px 16px;border-radius:12px;border:4px solid;font:900 25px/1.4 "Tajawal",sans-serif;opacity:0}
+.sw .y{left:20px;color:#00965a;rotate:-14deg}.sw .n{right:20px;color:#d92d2d;rotate:14deg}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px}
+.picks button{padding:14px;border:0;border-radius:16px;font:800 19px/1.4 "Tajawal",sans-serif;cursor:pointer;transition:transform .25s var(--ease)}
+.picks button:hover{transform:translateY(-3px)}.picks button:active{transform:scale(.96)}
+.picks .y{background:#00ff86;color:#00183a}.picks .n{background:#ff6b6b;color:#2b0000}
+.said{min-height:88px;font-size:18px;line-height:1.75;margin-top:16px}.said b{font-size:20px}
+.play .bar{margin:22px 0 0;max-width:440px}
+@media (max-width:760px){.play{grid-template-columns:1fr;margin-bottom:60px}.deck{height:300px}.sw p{font-size:20px}.said{min-height:0}}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <div class="trial">نموذج تجريبي — غير منشور رسميًا</div>
 
 <div class="wrap">
@@ -328,7 +370,7 @@ canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:9;pointer-even
 <dialog id="src" aria-labelledby="st"></dialog>
 
 <script src="lsr-source.js?v=2"></script>
-<script src="lsr-data.js?v=2"></script>
+<script src="lsr-data.js?v=3"></script>
 <script>
 /* Icons: img/lsr/rNN.png — OpenArt vector pictograms (navy + gold), background-cleaned. Titles + descriptions from the official Life Saving Rules document (rules 1–10). */
 const RULES=[
@@ -402,10 +444,12 @@ const text=c=>`<div class="txt"><p>${c.why[0]}</p><p>${c.why[1]}${refBtn(c.why[2
   <h3>اسأل نفسك قبل أن تبدأ</h3><ul class="ask">${c.ask.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`;
 
 $('#read').innerHTML=`
+  <section class="play rv"><div><h2>صح أو مخالفة؟</h2><p class="in">عشر بطاقات من الميدان. اسحب البطاقة يمينًا إذا كان التصرف صحيحًا، ويسارًا إذا كان مخالفة.</p><div class="bar" id="gbar" aria-hidden="true"></div><div class="said" id="said" role="status"></div></div>
+    <div><div class="deck" id="deck"></div><div class="picks" id="picks"></div></div></section>
   <section class="rv"><h2>قبل أي عمل</h2><p class="in">القواعد العشر ليست إرشادات اختيارية. هذه الخطوات تسبقها كلها، مهما كانت المهمة.</p><div class="txt duo">${list('yes',LSR_BEFORE)}</div></section>
   <h2 class="rv" style="margin:70px 0 34px">القواعد العشر بالتفصيل</h2>
   ${LSR.map((c,i)=>`<article class="rule rv" id="rule-${i+1}"><div class="side">${icon(i)}<div class="num">القاعدة ${RULES[i].n}</div><h3>${RULES[i].t}</h3></div>
-    <div>${text(c)}<div class="acts"><a class="go" href="#r${i+1}q">اختبر نفسك في هذه القاعدة</a></div></div></article>`).join('')}
+    <div>${text(c)}<div class="acts"><a class="go" href="#r${i+1}q">اختبر نفسك في هذه القاعدة</a><a class="go alt" href="#r${i+1}c">موقف وقرار</a></div></div></article>`).join('')}
   <section class="rv" style="border-top:1px solid rgba(255,255,255,.14);padding-top:54px"><h2>لك صلاحية إيقاف العمل</h2>
     <p class="in">إذا رأيت عملًا غير آمن، أوقفه. هذا حقك وواجبك، موظفًا كنت أو مقاولًا، دون خوف من أي رد فعل.${refBtn('s1/0')}</p>
     <ol class="steps">${LSR_STOP.map(x=>`<li><b>${x[0]}</b>${x[1]}<br>${refBtn(x[2])}</li>`).join('')}</ol></section>
@@ -419,23 +463,23 @@ document.documentElement.classList.add('js');
 function progress(){
   const won=store.get('won',[]),best=store.get('best',0);
   document.querySelectorAll('.node').forEach(n=>n.classList.toggle('won',won.includes(+$('a.hit',n).hash.slice(2))));
-  $('#best').textContent=`سؤال من كل قاعدة، والأسئلة تتغير في كل محاولة. تحتاج ٩ من ١٠ لتجتاز.${best?` أفضل نتيجة لك ${ar(best)} من ١٠.`:''}${won.length?` أتقنت حتى الآن ${ar(won.length)} من ١٠ قواعد.`:''}`;
+  $('#best').textContent=`سؤال من كل قاعدة، ولا يتكرر سؤال حتى تنهي البنك. تحتاج ٩ من ١٠ لتجتاز.${best?` أفضل نتيجة لك ${ar(best)} من ١٠.`:''}${won.length?` أتقنت حتى الآن ${ar(won.length)} من ١٠ قواعد.`:''}`;
 }
 progress();
 
-/* ---- dialogs. The hash drives them (#r1..#r10, #r1q jumps to its quiz, #video, #test), so the phone's Back button closes them. ---- */
+/* ---- dialogs. The hash drives them (#r1..#r10, #r1q jumps to its quiz, #r1c to its field decision, #video, #test), so the phone's Back button closes them. ---- */
 const vid=(s,poster)=>s?`<div class="vid"><video src="${s}" ${poster?`poster="${poster}"`:''} controls playsinline preload="metadata" controlslist="nodownload" disablepictureinpicture></video></div>`
   :'<div class="vid empty">مقطع هذه القاعدة يُضاف قريبًا</div>';
 const head=(t,i)=>`<div class="dh">${i>=0?icon(i):''}<h2 id="dt">${t}</h2><button type="button" data-close aria-label="إغلاق">✕</button></div>`;
 function route(){
-  const h=location.hash,m=h.match(/^#r([1-9]|10)(q?)$/);
+  const h=location.hash,m=h.match(/^#r([1-9]|10)([qc]?)$/);
   if(!m&&h!=='#video'&&h!=='#test'){if(dlg.open)dlg.close();return}
   if(h==='#video')dlg.innerHTML=head('شرح جميع القواعد العشر')+`<div class="db">${vid(LSR_VIDEO.src,LSR_VIDEO.poster)}</div>`;
   else if(h==='#test')dlg.innerHTML=head('اختبار القواعد العشر')+'<div class="db"><div class="qz"></div></div>';
-  else{const i=m[1]-1;dlg.innerHTML=head(RULES[i].n+' '+RULES[i].t,i)+`<div class="db">${text(LSR[i])}<h3>المقطع</h3>${vid(LSR[i].video)}<h3>اختبر نفسك</h3><div class="qz"></div></div>`}
+  else{const i=m[1]-1;dlg.innerHTML=head(RULES[i].n+' '+RULES[i].t,i)+`<div class="db">${text(LSR[i])}<h3>موقف وقرار</h3><div class="case"></div><h3>المقطع</h3>${vid(LSR[i].video)}<h3>اختبر نفسك</h3><div class="qz"></div></div>`}
   if(!dlg.open)dlg.showModal();
   dlg.scrollTop=0;
-  if(h==='#test')intro(TEST);else if(m){intro(ruleQuiz(m[1]-1));if(m[2])$('.qz',dlg).scrollIntoView({block:'start'})}
+  if(h==='#test')intro(TEST);else if(m){intro(ruleQuiz(m[1]-1));decide(m[1]-1);if(m[2])$(m[2]==='q'?'.qz':'.case',dlg).scrollIntoView({block:'start'})}
 }
 for(const d of [dlg,src])d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
 dlg.addEventListener('contextmenu',e=>{if(e.target.closest('video'))e.preventDefault()});
@@ -444,23 +488,26 @@ addEventListener('hashchange',route);
 
 /* ---- quiz ---- */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-/* unseen questions first; when a rule's bank runs out, start over without repeating the last draw */
-function draw(i,n){
-  const all=LSR[i].quiz.map((_,k)=>k),last=store.get('last'+i,[]);let seen=store.get('seen'+i,[]);
-  let pick=shuffle(all.filter(k=>!seen.includes(k))).slice(0,n);
-  if(pick.length<n){pick=pick.concat(shuffle(all.filter(k=>!pick.includes(k)&&!last.includes(k))).slice(0,n-pick.length));seen=[]}
-  store.set('seen'+i,seen.concat(pick));store.set('last'+i,pick);
-  return pick.map(k=>({i,q:LSR[i].quiz[k]}));
+/* Every test has its own pool, so no question returns until that test's bank is finished; then a new round starts, never with the last set. */
+function draw(key,len,n){
+  const all=[...Array(len).keys()],last=store.get('last-'+key,[]);let seen=store.get('pool-'+key,[]);
+  if(len-seen.length<n)seen=[];
+  const left=all.filter(k=>!seen.includes(k)),fresh=seen.length?left:left.filter(k=>!last.includes(k));
+  const pick=shuffle(fresh.length>=n?fresh:left).slice(0,n);
+  store.set('pool-'+key,seen.concat(pick));store.set('last-'+key,pick);
+  return pick;
 }
-const ruleQuiz=i=>({i,intro:'٥ أسئلة عشوائية من بنك هذه القاعدة، وتتغير في كل محاولة.',get:()=>draw(i,5)});
-const TEST={intro:'١٠ أسئلة، سؤال من كل قاعدة. تحتاج ٩ من ١٠ لتجتاز.',get:()=>shuffle(LSR.map((_,i)=>draw(i,1)[0]))};
+const spent=(key,len,n)=>len-store.get('pool-'+key,[]).length<n;
+const item=(i,k)=>({i,q:LSR[i].quiz[k]});
+const ruleQuiz=i=>({i,intro:'٥ أسئلة من بنك هذه القاعدة. لا يتكرر سؤال حتى تنهي البنك كله.',get:()=>draw('r'+i,LSR[i].quiz.length,5).map(k=>item(i,k)),end:()=>spent('r'+i,LSR[i].quiz.length,5)});
+const TEST={intro:'١٠ أسئلة، سؤال من كل قاعدة. تحتاج ٩ من ١٠ لتجتاز. لا يتكرر سؤال حتى تنهي البنك كله.',get:()=>shuffle(LSR.map((r,i)=>item(i,draw('t'+i,r.quiz.length,1)[0]))),end:()=>spent('t0',LSR[0].quiz.length,1)};
 function intro(z){const b=$('.qz',dlg);b.innerHTML=`<p class="q">${z.intro}</p><button type="button" class="go">ابدأ الاختبار</button>`;$('.go',b).onclick=()=>run(z)}
 function run(z){
   const box=$('.qz',dlg),qs=z.get(),res=[];$('canvas.fx')?.remove();ask();
   function ask(){
-    const k=res.length,{q:[t,o,why,ref]}=qs[k];
+    const k=res.length,{i,q:[t,o,why,ref]}=qs[k];
     box.innerHTML=`<p class="n">السؤال ${ar(k+1)} من ${ar(qs.length)}</p><div class="bar" aria-hidden="true">${qs.map((_,j)=>`<i class="${j<k?(res[j]?'ok':'bad'):j===k?'now':''}"></i>`).join('')}</div>
-      <p class="q" tabindex="-1">${t}</p>${shuffle(o).map(x=>`<button type="button" class="opt">${x}</button>`).join('')}<div role="status"></div>`;
+      <div class="of">${icon(i)}القاعدة ${RULES[i].n}: ${RULES[i].t}</div><p class="q" tabindex="-1">${t}</p>${shuffle(o).map(x=>`<button type="button" class="opt">${x}</button>`).join('')}<div role="status"></div>`;
     $('.q',box).focus({preventScroll:true});box.scrollIntoView({block:'start'});
     box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       const ok=b.textContent===o[0];res.push(ok);
@@ -493,17 +540,21 @@ function run(z){
         <div class="acts"><button type="button" class="go">${full?'أثبتها بأسئلة جديدة':pass?'أعد واجمع العشر':'أعد بأسئلة جديدة'}</button></div></div>`;
       if(pass)celebrate(true);
     }
+    if(z.end()){
+      $('.acts',box).insertAdjacentHTML('beforebegin','<p><b>ختمت بنك الأسئلة كله!</b> مرّت عليك كل الأسئلة دون تكرار. المحاولة القادمة تبدأ دورة جديدة.</p>');
+      $('.acts button',box).textContent='ابدأ دورة جديدة';if(!$('canvas.fx'))celebrate(false);
+    }
     $('.go',box).onclick=()=>run(z);progress();
     dlg.scrollTop=0;box.scrollIntoView({block:'center'});$('.acts .go',box).focus({preventScroll:true});
   }
 }
 
 /* rule: one confetti burst. Full test: fireworks for five seconds over falling confetti. */
-function celebrate(big){
+function celebrate(big,host=dlg){
   if(navigator.vibrate)navigator.vibrate(big?[60,40,60,40,160]:[50,40,90]);
   if(calm.matches)return;
   const cv=document.createElement('canvas'),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,C=['#00ff86','#32c2ff','#0080ff','#ffffff','#ffd15c'];
-  cv.className='fx';dlg.append(cv);
+  cv.className='fx';host.append(cv);
   const P=[],R=Math.random,pick=()=>C[R()*C.length|0];
   const paper=(px,py,vx,vy)=>P.push({px,py,vx,vy,g:.22,d:.985,w:6+R()*6,h:9+R()*8,a:R()*6,s:(R()-.5)*.3,c:pick(),l:1,f:.0045});
   const burst=(px,py)=>{const c=pick(),n=70;for(let i=0;i<n;i++){const a=i/n*6.283,v=3+R()*5;P.push({px,py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,d:.97,r:2.4,c:R()<.25?'#fff':c,l:1,f:.014})}};
@@ -520,7 +571,83 @@ function celebrate(big){
     if(P.length||(big&&e<5000))requestAnimationFrame(tick);else cv.remove();
   })();
 }
+/* ---- field decision: pick an action, see what happens ---- */
+function decide(i){
+  const b=$('.case',dlg),[t,o]=LSR_CASE[i];
+  b.innerHTML=icon(i)+`<p class="q">${t} ماذا تفعل؟</p><div></div>`;const out=b.lastChild;
+  (function pick(){
+    const s=shuffle(o);out.innerHTML=s.map(x=>`<button type="button" class="opt">${x[0]}</button>`).join('');
+    out.querySelectorAll('.opt').forEach((x,k)=>x.onclick=()=>{
+      const [a,ok,end,ref]=s[k];
+      out.innerHTML=`<p class="n">اخترت: ${a}</p><div class="end ${ok?'good':'bad'}" role="status"><b>${ok?'قرار سليم':'قرار خطر'}</b>${end}${refBtn(ref)}</div><button type="button" class="go ${ok?'alt':''}">${ok?'شاهد نتيجة تصرف آخر':'ارجع وغيّر قرارك'}</button>`;
+      const g=$('.go',out);g.onclick=pick;g.focus({preventScroll:true});
+    });
+  })();
+}
+
+/* ---- right or violation ---- */
+(function game(){
+  const deck=$('#deck'),said=$('#said'),picks=$('#picks');let cards,res;
+  function start(){
+    cards=shuffle(LSR_SWIPE.map((b,i)=>({i,c:b[draw('s'+i,b.length,1)[0]]})));res=[];said.innerHTML='';
+    picks.innerHTML='<button type="button" class="y">صح</button><button type="button" class="n">مخالفة</button>';
+    picks.children[0].onclick=()=>answer(1);picks.children[1].onclick=()=>answer(0);
+    deck.innerHTML=cards.map(({i,c},k)=>`<div class="sw" style="z-index:${20-k}"><i class="y">صح</i><i class="n">مخالفة</i><img src="img/lsr/r${String(i+1).padStart(2,'0')}.png?v=2" alt="" draggable="false"><small>القاعدة ${RULES[i].n}: ${RULES[i].t}</small><p>${c[0]}</p></div>`).join('');
+    layout();
+  }
+  const live=()=>[...deck.children].filter(x=>!x.dataset.out);
+  function layout(){
+    live().forEach((x,k)=>{x.style.setProperty('--p',Math.min(k,2));x.style.opacity=k>2?0:1;x.setAttribute('aria-hidden',k>0)});
+    $('#gbar').innerHTML=cards.map((_,j)=>`<i class="${j<res.length?(res[j]?'ok':'bad'):j===res.length?'now':''}"></i>`).join('');
+  }
+  function answer(yes){
+    const el=live()[0];if(!el)return;
+    const {c:[,ok,why,ref]}=cards[res.length],hit=!!yes===!!ok;res.push(hit);
+    el.dataset.out=1;el.classList.remove('drag');$(yes?'.y':'.n',el).style.opacity=1;
+    el.style.transform=`translateX(${yes?130:-130}%) rotate(${yes?20:-20}deg)`;el.style.opacity=0;setTimeout(()=>el.remove(),450);
+    said.innerHTML=`<b>${hit?'✓ أصبت.':ok?'✕ بل تصرف صحيح.':'✕ بل مخالفة.'}</b> ${why}${refBtn(ref)}`;
+    layout();if(res.length===cards.length)finish();
+  }
+  function finish(){
+    const n=res.filter(Boolean).length,end=spent('s0',LSR_SWIPE[0].length,1);
+    deck.insertAdjacentHTML('beforeend',`<div class="sw" style="--p:0;cursor:default"><p style="font-size:62px;line-height:1.1">${ar(n)}<small> من ١٠</small></p><p>${n===10?'عين ميدان لا تخطئ!':n>=8?'نظرتك قوية':'جرّب مرة ثانية، الميدان يحتاج تركيزًا'}</p>${end?'<small>أنهيت كل البطاقات، والجولة القادمة دورة جديدة.</small>':''}</div>`);
+    picks.innerHTML=`<button type="button" class="y" style="grid-column:1/-1">${end?'ابدأ دورة جديدة':'العب ببطاقات جديدة'}</button>`;picks.firstChild.onclick=start;
+    if(n>=9)celebrate(false,document.body);
+  }
+  let x0=null,el;
+  deck.addEventListener('pointerdown',e=>{el=live()[0];if(!el||res.length===cards.length||!el.contains(e.target))return;x0=e.clientX;el.classList.add('drag');deck.setPointerCapture(e.pointerId)});
+  deck.addEventListener('pointermove',e=>{if(x0===null)return;const d=e.clientX-x0;el.style.transform=`translateX(${d}px) rotate(${d/16}deg)`;$('.y',el).style.opacity=Math.max(0,Math.min(1,d/90));$('.n',el).style.opacity=Math.max(0,Math.min(1,-d/90))});
+  const drop=e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;el.classList.remove('drag');if(e.type==='pointerup'&&Math.abs(d)>80)answer(d>0?1:0);else{el.style.transform='';el.querySelectorAll('i').forEach(i=>i.style.opacity=0)}};
+  deck.addEventListener('pointerup',drop);deck.addEventListener('pointercancel',drop);
+  start();
+})();
+
+/* ---- energy pulse: runs to the rule under the pointer, and to each rule in turn while idle ---- */
+if(!calm.matches){
+  const dg=$('.diagram'),NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),nodes=[...document.querySelectorAll('.node')].sort((a,b)=>$('a.hit',a).hash.slice(2)-$('a.hit',b).hash.slice(2));
+  svg.setAttribute('class','bolt');svg.setAttribute('aria-hidden','true');dg.append(svg);
+  const pulse=n=>{
+    if(phone.matches)return;
+    const o=dg.getBoundingClientRect(),k=o.width/dg.offsetWidth,c=e=>{const b=e.getBoundingClientRect();return [(b.x+b.width/2-o.x)/k,(b.y+b.height/2-o.y)/k]},b=$('.badge',n),[x1,y1]=c($('.hub')),[x2,y2]=c(b),L=Math.hypot(x2-x1,y2-y1);
+    let d=`M${x1} ${y1}`;for(let i=1;i<9;i++){const j=(Math.random()-.5)*20;d+=`L${x1+(x2-x1)*i/9-(y2-y1)/L*j} ${y1+(y2-y1)*i/9+(x2-x1)/L*j}`}d+=`L${x2} ${y2}`;
+    const g=document.createElementNS(NS,'g');g.innerHTML=`<path class="gl" pathLength="1" d="${d}"/><path class="co" pathLength="1" d="${d}"/>`;svg.append(g);setTimeout(()=>g.remove(),800);
+    setTimeout(()=>{b.classList.remove('zap');void b.offsetWidth;b.classList.add('zap')},430);
+  };
+  nodes.forEach(n=>n.addEventListener('pointerenter',()=>pulse(n)));
+  let t=0;setInterval(()=>{if(!document.hidden&&!dlg.open&&scrollY<innerHeight&&!$('.node:hover'))pulse(nodes[t++%10])},2600);
+}
 route();
+</script>
+<script type="module">
+/* Living background: Paper Shaders mesh gradient in the page's own colours. Without WebGL the CSS gradient underneath stays. */
+import {ShaderMount,meshGradientFragmentShader,getShaderColorFromString,ShaderFitOptions,defaultObjectSizing as z} from './vendor/paper-shaders.js';
+try{
+  const c=['#00122e','#001f5e','#0a3a9c','#00183a','#00604f'],bg=document.getElementById('bg');
+  new ShaderMount(bg,meshGradientFragmentShader,{u_colors:c.map(getShaderColorFromString),u_colorsCount:c.length,u_distortion:.85,u_swirl:.35,u_grainMixer:0,u_grainOverlay:0,
+    u_fit:ShaderFitOptions[z.fit],u_rotation:z.rotation,u_scale:z.scale,u_offsetX:z.offsetX,u_offsetY:z.offsetY,u_originX:z.originX,u_originY:z.originY,u_worldWidth:z.worldWidth,u_worldHeight:z.worldHeight},
+    undefined,matchMedia('(prefers-reduced-motion:reduce)').matches?0:.45,9000,1,500000); // half a megapixel is plenty for a blur and spares phone batteries
+  bg.classList.add('on');
+}catch(e){console.warn('live background off:',e.message)}
 </script>
 </body>
 </html>

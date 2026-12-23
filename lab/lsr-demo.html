@@ -85,12 +85,11 @@ body{
   font-weight:900;font-size:16px;color:#fff;background:var(--brand);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.4);
   font-variant-numeric:tabular-nums;letter-spacing:.5px;border:2px solid #fff;
   transition:transform .6s var(--spring-ease),box-shadow .5s ease}
-.pill{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:12px 16px;border-radius:30px;
+.pill{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:30px;
   background:#fff;border:1px solid var(--bg-line);box-shadow:var(--shadow);min-height:60px;transition:box-shadow .5s ease}
 .col.left .pill{flex-direction:row-reverse}
-.pill .ic{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
-  background:#fff;box-shadow:inset 0 0 0 1px var(--bg-line),0 2px 6px -2px rgba(0,16,40,.28);transition:transform .6s var(--spring-ease)}
-.pill .ic img{width:80%;height:80%;object-fit:contain;display:block}
+.pill .ic{flex:none;width:60px;height:60px;transition:transform .6s var(--spring-ease)}
+.pill .ic img{width:100%;height:100%;object-fit:contain;display:block}
 .pill .tx{flex:1;min-width:0}
 .pill .tx .t{display:block;font-weight:800;font-size:15px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
 .col.left .pill .tx{text-align:start}
@@ -100,6 +99,8 @@ body{
 .pill .tx .d>span::before{content:"";display:block;height:6px}
 
 .node.fill .pill{background:var(--brand) border-box;border-color:transparent}
+/* the blue end stays under the white icon on both sides */
+.col.right .node.fill .pill{background:linear-gradient(225deg,#0027b9 0%,#0080ff 50%,#00ff86 100%) border-box}
 .node.fill .pill .tx .t{color:#fff}.node.fill .pill .tx .d{color:#eafaf6}
 .node.fill .badge{background:#fff;color:var(--blue)}
 
@@ -137,8 +138,8 @@ dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin
 dialog::backdrop{background:rgba(0,12,32,.78)}
 dialog[open]{animation:rise .35s var(--ease)}
 @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
-.dh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--brand)}
-.dh img{width:54px;height:54px;padding:7px;border-radius:50%;background:#fff;flex:none}
+.dh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;padding:14px 20px;background:linear-gradient(225deg,#0027b9 0%,#0080ff 55%,#00ff86 100%)}
+.dh img{width:60px;height:60px;flex:none}
 .dh h2{margin:0;flex:1;font-size:clamp(18px,3.4vw,25px);font-weight:900;line-height:1.3;text-shadow:0 1px 8px rgba(0,24,58,.55)}
 .dh button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#001f5e;color:#fff;font-size:18px;cursor:pointer}
 .db{padding:20px clamp(16px,3vw,28px) 28px}
@@ -171,8 +172,9 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
 .hero .cut .g1{top:-8%;inset-inline-start:-14%;width:60%;height:50%;background:rgba(255,255,255,.16);clip-path:polygon(0 0,100% 0,0 100%)}
 .hero .cut .g2{bottom:-10%;inset-inline-end:-12%;width:58%;height:58%;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent);clip-path:polygon(100% 0,100% 100%,0 100%)}
 .hero .cut .w{top:30%;inset-inline-start:-18%;width:78%;height:46%;background:#fff;clip-path:polygon(0 18%,100% 0,100% 82%,0 100%);opacity:.08}
-.hero .scene{position:absolute;inset:0;display:grid;place-items:end center;padding:0 24px 44px;z-index:1}
-.hero .scene img{width:min(84%,250px);height:auto;opacity:.96;filter:drop-shadow(0 20px 30px rgba(0,0,0,.3))}
+.hero .scene{position:absolute;inset:auto 0 22px;z-index:1}
+/* cover: the narrow panel shows the tower, the wide phone panel shows the full cable span */
+.hero .scene img{display:block;width:100%;height:535px;object-fit:cover;filter:drop-shadow(0 0 14px rgba(190,240,255,.35))}
 .hero .cap{position:absolute;inset-inline:0;top:26px;text-align:center;color:#fff;z-index:2;padding:0 24px}
 .hero .cap .k{font-size:12px;letter-spacing:3px;color:#eafaf6;font-weight:800}
 .hero .cap h2{margin:.25em 0 0;font-size:24px;font-weight:900;line-height:1.3}
@@ -200,7 +202,7 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
   .pill .tx .t{font-size:16px}
   .pill .tx .d,.node:hover .tx .d,.node:has(:focus-visible) .tx .d{grid-template-rows:1fr;opacity:1;font-size:13.5px;line-height:1.6}
   .node:hover,.node:has(:focus-visible){transform:none}
-  .hero{min-height:400px}.hero .scene{padding-bottom:20px}.hero .scene img{width:175px}
+  .hero{min-height:440px}.hero .scene img{height:270px}
   .hero .hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.node,.node *,.hub{transition:none!important}.node:hover,.node:has(:focus-visible){transform:translateX(var(--dx))}}
@@ -235,7 +237,7 @@ dialog :is(button):focus-visible{outline:3px solid #fff;outline-offset:2px}
           <p>اضغط على أي قاعدة لتفتح شرحها ومقطعها واختبارها.</p>
         </div>
         <div class="scene" aria-hidden="true">
-          <img src="img/lsr/hero.png?v=2" alt="">
+          <img src="img/lsr/hero.webp" alt="">
         </div>
       </div>
     </div></div>
@@ -283,7 +285,7 @@ RULES.forEach((r,i)=>{
   el.style.setProperty('--i',i);
   el.style.setProperty('--a',GESTURE[i][0]);el.style.setProperty('--b',GESTURE[i][1]);
   el.innerHTML=`<div class="row"><a class="hit" href="#r${i+1}" aria-label="${r.t}: الشرح والمقطع والاختبار"></a><div class="badge">${r.n}</div>
-      <div class="pill"><span class="ic"><img src="img/lsr/r${String(i+1).padStart(2,'0')}.png" alt="" loading="lazy"></span>
+      <div class="pill"><span class="ic"><img src="img/lsr/r${String(i+1).padStart(2,'0')}${r.fill?'w':''}.png?v=2" alt="" loading="lazy"></span>
         <span class="tx"><span class="t">${r.t}</span><span class="d"><span>${r.d}</span></span></span></div></div>`;
   (r.side==='R'?colL:colR).appendChild(el);
 });
@@ -305,7 +307,7 @@ function route(){
   if(i<0&&h!=='#video'){if(dlg.open)dlg.close();return}
   if(i<0)dlg.innerHTML=head('شرح جميع القواعد العشر')+`<div class="db">${vid(LSR_VIDEO.src,LSR_VIDEO.poster)}</div>`;
   else{const c=LSR[i],r=RULES[i];
-    dlg.innerHTML=head(r.n+' '+r.t,`img/lsr/r${String(i+1).padStart(2,'0')}.png`)+`<div class="db"><p class="why">${c.why}</p>
+    dlg.innerHTML=head(r.n+' '+r.t,`img/lsr/r${String(i+1).padStart(2,'0')}w.png?v=2`)+`<div class="db"><p class="why">${c.why}</p>
       <div class="lists"><div><h3>افعل</h3><ul>${li(c.yes)}</ul></div><div class="no"><h3>لا تفعل</h3><ul>${li(c.no)}</ul></div></div>
       <h3>المقطع</h3>${vid(c.video)}<h3>اختبر نفسك</h3><div class="qz"></div></div>`;
     quiz(c.quiz)}

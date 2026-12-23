@@ -156,7 +156,6 @@ dialog[open]{animation:rise .35s var(--ease)}
 .txt li{position:relative;padding:7px 0;padding-inline-start:32px;line-height:1.75}
 .txt li::before{position:absolute;inset-inline-start:2px;font-weight:700}
 .yes li::before{content:"✓";color:#00ff86}.no li::before{content:"✕";color:#ff9a9a}.ask li::before{content:"؟";color:#ffd15c}
-.lists{display:grid;grid-template-columns:1.1fr 1fr;gap:0 36px}
 .ref{font:500 13px/1.4 "Tajawal",sans-serif;color:#7fd6ff;background:none;border:0;padding:4px 6px;margin-inline-start:4px;cursor:pointer;
   text-decoration:underline;text-decoration-color:rgba(127,214,255,.4);text-underline-offset:4px;white-space:nowrap}
 .ref:hover{color:#fff;text-decoration-color:currentColor}
@@ -233,7 +232,6 @@ canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:9;pointer-even
 @media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.rule{grid-template-columns:1fr;padding:38px 0}.rule .side{position:static;display:grid;grid-template-columns:72px 1fr;column-gap:16px;align-items:center}
   .rule .side img{width:72px;height:72px;grid-row:span 2}.rule .side h3{margin:0;font-size:21px}.rule .side .num{align-self:end}.txt{font-size:16.5px}.txt p:first-child{font-size:17.5px}}
-@media (max-width:760px){.lists{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 
 /* ---- hero ---- */
@@ -319,6 +317,36 @@ canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:9;pointer-even
 .said{min-height:88px;font-size:18px;line-height:1.75;margin-top:16px}.said b{font-size:20px}
 .play .bar{margin:22px 0 0;max-width:440px}
 @media (max-width:760px){.play{grid-template-columns:1fr;margin-bottom:60px}.deck{height:300px}.sw p{font-size:20px}.said{min-height:0}}
+
+/* the trip through a rule's text */
+.trip{scroll-margin-top:16px}dialog .trip{scroll-margin-top:100px}
+.trip .why{--c:#5fd0ff}.trip .yes{--c:#00ff86}.trip .no{--c:#ff9a9a}.trip .ask{--c:#ffd15c}
+.way{display:grid;grid-template-columns:repeat(4,1fr);position:relative;margin-bottom:20px}
+.way::before,.way::after{content:"";position:absolute;top:21px;inset-inline-start:12.5%;height:4px;border-radius:2px;width:75%;background:rgba(255,255,255,.18)}
+.way::after{background:linear-gradient(270deg,#5fd0ff,#00ff86);width:0;transition:width .6s var(--ease)}
+.trip[data-at="1"] .way::after{width:25%}.trip[data-at="2"] .way::after{width:50%}.trip[data-at="3"] .way::after{width:75%}
+.way button{position:relative;z-index:1;background:none;border:0;padding:0 2px;color:#cfe4f8;font-family:inherit;font-weight:700;font-size:16px;line-height:1.4;cursor:pointer;display:grid;justify-items:center;gap:7px;border-radius:12px}
+.way i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px;background:#06285f;color:#fff;border:3px solid rgba(255,255,255,.28);transition:transform .45s var(--spring-ease),background .3s,border-color .3s}
+.way button:hover i{border-color:var(--c)}
+.way [aria-current] {color:#fff}.way [aria-current] i{background:var(--c);border-color:var(--c);color:#00183a;transform:scale(1.14)}
+.stop{background:rgba(0,20,54,.6);border-radius:26px;padding:clamp(20px,3.4vw,38px);color:#f4f9ff}
+.stop h4{margin:0 0 16px;font-size:clamp(23px,3vw,30px);font-weight:900;line-height:1.4;color:var(--c);outline:none}
+.stop .say{margin:0 0 14px;font-size:clamp(20px,2.3vw,25px);font-weight:700;line-height:1.75;max-width:52ch;animation:slip .6s var(--ease) backwards}
+.stop .then{margin:0;font-size:18.5px;line-height:1.85;max-width:62ch;color:#dcebfb;animation:slip .6s var(--ease) .12s backwards}
+.stop ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px 34px}
+.stop li{display:grid;grid-template-columns:38px 1fr;gap:14px;align-items:start;font-size:19px;font-weight:500;line-height:1.7;animation:slip .55s var(--ease) backwards;animation-delay:calc(var(--k)*.07s)}
+.stop li::before{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;color:#00183a;background:var(--c)}
+.stop.yes li::before{content:"✓"}.stop.no li::before{content:"✕"}.stop.ask li::before{content:"؟"}
+.stop .ref{display:block;margin:0;padding:3px 0;font-size:14px}.stop .then .ref{display:inline;margin-inline-start:8px}
+/* one loud button at a time: "next" leads until the last stop */
+.trip:not([data-at="3"])+.acts .go{background:none;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.stop.ask ul{margin-bottom:20px}
+@keyframes slip{from{opacity:0;translate:-26px 0}}
+.step{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.stop+.stop{margin-top:0}.stop[hidden]{display:none}
+.end q{display:block;quotes:none;white-space:pre-line;margin:10px 0 4px;padding:12px 16px;border-radius:12px;background:#fff;color:#12233f;font-weight:500;font-size:17px;line-height:1.8}
+.case .n{position:relative;margin:0 0 6px;font-size:15.5px;color:#cfe4f8}
+@media (max-width:760px){.way button{font-size:14px}.stop li{font-size:18px}.stop ul{gap:16px}}
 </style>
 </head>
 <body>
@@ -370,7 +398,7 @@ canvas.fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:9;pointer-even
 <dialog id="src" aria-labelledby="st"></dialog>
 
 <script src="lsr-source.js?v=2"></script>
-<script src="lsr-data.js?v=3"></script>
+<script src="lsr-data.js?v=4"></script>
 <script>
 /* Icons: img/lsr/rNN.png — OpenArt vector pictograms (navy + gold), background-cleaned. Titles + descriptions from the official Life Saving Rules document (rules 1–10). */
 const RULES=[
@@ -439,9 +467,22 @@ addEventListener('popstate',()=>{if(src.open&&!history.state?.src)src.close()});
 
 /* ---- shared rule text ---- */
 const list=(cls,a)=>`<ul class="${cls}">${a.map(x=>`<li>${x[0]}${refBtn(x[1])}</li>`).join('')}</ul>`;
-const text=c=>`<div class="txt"><p>${c.why[0]}</p><p>${c.why[1]}${refBtn(c.why[2])}</p>
-  <div class="lists"><div><h3>المطلوب منك</h3>${list('yes',c.yes)}</div><div><h3>مخالفات احذرها</h3>${list('no',c.no)}
-  <h3>اسأل نفسك قبل أن تبدأ</h3><ul class="ask">${c.ask.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`;
+/* a rule's text as a four-stop trip: one idea on screen at a time */
+const STOPS=[['why','لماذا؟','لماذا هذه القاعدة؟'],['yes','المطلوب','المطلوب منك'],['no','المخالفات','مخالفات احذرها'],['ask','اسأل نفسك','قبل أن تبدأ، اسأل نفسك']];
+const text=c=>{
+  const li=(t,k,ref)=>`<li style="--k:${k}"><span>${t}${ref?refBtn(ref):''}</span></li>`;
+  const body=[`<p class="say">${c.why[0]}</p><p class="then">${c.why[1]}${refBtn(c.why[2])}</p>`,
+    `<ul>${c.yes.map((x,k)=>li(x[0],k,x[1])).join('')}</ul>`,`<ul>${c.no.map((x,k)=>li(x[0],k,x[1])).join('')}</ul>`,
+    `<ul>${c.ask.map((x,k)=>li(x,k)).join('')}</ul><p class="then">إذا كان جوابك «لا» أو «لا أعرف» على أي سؤال، فلا تبدأ.</p>`];
+  return `<div class="trip" data-at="0"><nav class="way" aria-label="محطات الشرح">${STOPS.map((x,k)=>`<button type="button" class="${x[0]}" data-stop="${k}" ${k?'':'aria-current="step"'}><i>${ar(k+1)}</i>${x[1]}</button>`).join('')}</nav>
+    ${STOPS.map((x,k)=>`<section class="stop ${x[0]}" ${k?'hidden':''}><h4 tabindex="-1">${x[2]}</h4>${body[k]}<div class="step">${k?`<button type="button" class="go alt" data-stop="${k-1}">السابق</button>`:''}${k<3?`<button type="button" class="go" data-stop="${k+1}">التالي: ${STOPS[k+1][1]}</button>`:''}</div></section>`).join('')}</div>`};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-stop]');if(!b)return;
+  const t=b.closest('.trip'),at=+b.dataset.stop;t.dataset.at=at;
+  t.querySelectorAll('.stop').forEach((x,k)=>x.hidden=k!==at);
+  t.querySelectorAll('.way button').forEach((x,k)=>k===at?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));
+  if(b.closest('.step')){$('.stop:not([hidden]) h4',t).focus({preventScroll:true});if(t.getBoundingClientRect().top<(t.closest('dialog')?90:0))t.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
+});
 
 $('#read').innerHTML=`
   <section class="play rv"><div><h2>صح أو مخالفة؟</h2><p class="in">عشر بطاقات من الميدان. اسحب البطاقة يمينًا إذا كان التصرف صحيحًا، ويسارًا إذا كان مخالفة.</p><div class="bar" id="gbar" aria-hidden="true"></div><div class="said" id="said" role="status"></div></div>
@@ -571,17 +612,26 @@ function celebrate(big,host=dlg){
     if(P.length||(big&&e<5000))requestAnimationFrame(tick);else cv.remove();
   })();
 }
-/* ---- field decision: pick an action, see what happens ---- */
+/* ---- field decision: pick an action, the clause itself gives the verdict ---- */
 function decide(i){
-  const b=$('.case',dlg),[t,o]=LSR_CASE[i];
-  b.innerHTML=icon(i)+`<p class="q">${t} ماذا تفعل؟</p><div></div>`;const out=b.lastChild;
-  (function pick(){
-    const s=shuffle(o);out.innerHTML=s.map(x=>`<button type="button" class="opt">${x[0]}</button>`).join('');
-    out.querySelectorAll('.opt').forEach((x,k)=>x.onclick=()=>{
-      const [a,ok,end,ref]=s[k];
-      out.innerHTML=`<p class="n">اخترت: ${a}</p><div class="end ${ok?'good':'bad'}" role="status"><b>${ok?'قرار سليم':'قرار خطر'}</b>${end}${refBtn(ref)}</div><button type="button" class="go ${ok?'alt':''}">${ok?'شاهد نتيجة تصرف آخر':'ارجع وغيّر قرارك'}</button>`;
-      const g=$('.go',out);g.onclick=pick;g.focus({preventScroll:true});
-    });
+  const b=$('.case',dlg),bank=LSR_CASE[i],key='c'+i;
+  (function next(fresh){
+    let k=fresh?null:store.get('now-'+key,null);               // reopening the rule keeps an unanswered case
+    if(k===null||!bank[k]){k=draw(key,bank.length,1)[0];store.set('now-'+key,k)}
+    const [t,o]=bank[k];
+    b.innerHTML=icon(i)+`<p class="n">الموقف ${ar(store.get('pool-'+key,[k]).length)} من ${ar(bank.length)}</p><p class="q" tabindex="-1">${t} ماذا تفعل؟</p><div></div>`;const out=b.lastChild;
+    if(fresh){$('.q',b).focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+    (function pick(){
+      const s=shuffle(o);out.innerHTML=s.map(x=>`<button type="button" class="opt">${x[0]}</button>`).join('');
+      out.querySelectorAll('.opt').forEach((x,m)=>x.onclick=()=>{
+        const [a,ok,ref]=s[m],{n,c}=clause(ref),v=ref.includes('v/'),done=ok&&spent(key,bank.length,1);
+        store.set('now-'+key,null);
+        const why=!v&&i===7?'الخطر الذي ينبّه إليه الضابط:':ok?(v?'تجنّبت مخالفة مكتوبة في الضابط:':'هذا ما يطلبه الضابط:'):(v?'هذه مخالفة مكتوبة في الضابط:':'قرارك يخالف ما يطلبه الضابط:');
+        out.innerHTML=`<p class="n">اخترت: ${a}</p><div class="end ${ok?'good':'bad'}" role="status"><b>${ok?'قرار سليم':'قرار خطر'}</b>${why}<q>${n?c.items.filter(x=>x[0]!=='@')[n-1]:c.lead}</q>${refBtn(ref)}</div>
+          ${done?'<p>مررت على كل مواقف هذه القاعدة. الموقف القادم يبدأ دورة جديدة.</p>':''}<div class="step">${ok?'':'<button type="button" class="go" data-r>غيّر قرارك</button>'}<button type="button" class="go ${ok?'':'alt'}" data-n>موقف آخر</button></div>`;
+        const r=$('[data-r]',out);if(r)r.onclick=pick;$('[data-n]',out).onclick=()=>next(1);$('.go',out).focus({preventScroll:true});
+      });
+    })();
   })();
 }
 
